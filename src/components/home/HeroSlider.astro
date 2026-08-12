@@ -1,0 +1,61 @@
+---
+import { Image } from "astro:assets";
+import heroSlide01 from "../../assets/hero/hero-slide-01.png";
+import { heroSlides } from "../../data/mock/hero";
+
+const images: Record<string, ImageMetadata> = {
+  "/assets/hero/hero-slide-01.png": heroSlide01,
+};
+---
+
+<section class="relative h-[600px] w-full overflow-hidden rounded-2xl">
+  {
+    heroSlides.map((slide, i) => (
+      <div class:list={["absolute inset-0", i > 0 && "hidden"]}>
+        <Image
+          src={images[slide.image]}
+          alt=""
+          class="absolute inset-0 size-full object-cover"
+          widths={[640, 1024, 1440]}
+          sizes="100vw"
+        />
+        <div class="absolute inset-0 bg-secondary-500/35" />
+        <div class="absolute left-12 top-1/2 flex w-[888px] max-w-[85%] -translate-y-1/2 flex-col gap-2">
+          <p class="text-2xl font-medium text-white">{slide.eyebrow}</p>
+          <h1 class="text-5xl font-bold leading-[1.1] tracking-wide text-white md:text-[72px]">
+            {slide.title.map((line) => (
+              <span class="block">{line}</span>
+            ))}
+          </h1>
+          <p class="max-w-[574px] text-base text-white">{slide.description}</p>
+          <div class="flex gap-3 py-3">
+            <a
+              href={slide.primaryCta.href}
+              class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
+            >
+              {slide.primaryCta.label}
+              <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
+            </a>
+            <a
+              href={slide.secondaryCta.href}
+              class="flex items-center gap-2 rounded-circle border-[1.5px] border-neutral-50 px-5 py-4 text-base font-medium text-neutral-50"
+            >
+              {slide.secondaryCta.label}
+            </a>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+  {
+    heroSlides.length > 1 && (
+      <div class="absolute bottom-[39px] right-[45px] flex h-1.5 gap-2">
+        {heroSlides.map((_, i) => (
+          <div
+            class:list={["h-full w-20 rounded-3xl", i === 0 ? "bg-primary-500" : "bg-white/50"]}
+          />
+        ))}
+      </div>
+    )
+  }
+</section>

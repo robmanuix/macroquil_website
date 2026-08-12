@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — Macroquil design system (Figma fileKey aUMvWiHyh03NGvtsplRdpF).
+ *
+ * Steps marked "confirmado" were read directly from Figma variables
+ * (get_variable_defs on Inicio/Productos/Detalle Producto frames).
+ * Steps marked "interpolado" were not present as variables on the frames
+ * inspected so far and are estimated from the confirmed steps — replace
+ * with real values once the "🎨 Colores" page is reachable again in Figma.
+ */
+@theme {
+  /* Primario (rojo) — base confirmada: 500 */
+  --color-primary-100: #fceeee; /* interpolado */
+  --color-primary-200: #f5c5c6; /* interpolado */
+  --color-primary-300: #edadae; /* confirmado */
+  --color-primary-400: #dd6163; /* interpolado */
+  --color-primary-500: #cc1517; /* confirmado */
+  --color-primary-600: #ad1214; /* interpolado */
+  --color-primary-700: #8f0f11; /* interpolado */
+  --color-primary-800: #710c0d; /* interpolado */
+  --color-primary-900: #530809; /* interpolado */
+
+  /* Secundario (carbón) — base confirmada: 500 */
+  --color-secondary-100: #efeff0; /* confirmado */
+  --color-secondary-200: #dadcdc; /* confirmado */
+  --color-secondary-300: #b8babb; /* confirmado */
+  --color-secondary-400: #898d8f; /* confirmado */
+  --color-secondary-500: #333a3e; /* confirmado */
+  --color-secondary-600: #2b3134; /* interpolado */
+  --color-secondary-700: #23282a; /* interpolado */
+  --color-secondary-800: #1a1e20; /* interpolado */
+  --color-secondary-900: #121415; /* interpolado */
+
+  /* Neutral (fondos/bordes) */
+  --color-neutral-50: #f9f9f9; /* confirmado */
+  --color-neutral-100: #f1f2f3; /* interpolado */
+  --color-neutral-200: #e4e5e8; /* confirmado */
+
+  /* Espaciado (escala confirmada vía variables Figma) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-base: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 40px;
+  --spacing-3xl: 48px;
+  --spacing-4xl: 56px; /* interpolado */
+  --spacing-5xl: 64px;
+
+  /* Radio de borde */
+  --radius-circle: 999px;
+
+  /*
+   * Tipografía: nombres de familia tal como están definidos en Figma.
+   * Nexa Text-Trial (versión trial) NO renderiza tildes (ó, é, ú → "|").
+   * Debe reemplazarse por la versión completa de Fontshare antes de
+   * entrega final. Mientras no se carguen los archivos de fuente reales
+   * (@font-face), el navegador usará el fallback del sistema.
+   */
+  --font-heading: "Nexa Text-Trial", system-ui, sans-serif; /* Bold */
+  --font-body: "Nexa Text-Trial", system-ui, sans-serif; /* Light */
+  --font-subheading: "Optician Sans", system-ui, sans-serif; /* Regular */
+  /* Poppins: usada en UI (header, nav, botones) según get_design_context */
+  --font-sans: "Poppins", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-secondary-500);
+  }
+}

@@ -1,0 +1,14 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumb from "../components/shared/Breadcrumb.astro";
+import ContactForm from "../components/contactenos/ContactForm.astro";
+import { ROUTES } from "../lib/constants";
+---
+
+<BaseLayout title="Contáctenos">
+  <Breadcrumb items={[{ label: "Inicio", href: ROUTES.HOME }, { label: "Contáctenos" }]} />
+
+  <div class="px-12 pb-20">
+    <ContactForm />
+  </div>
+</BaseLayout>

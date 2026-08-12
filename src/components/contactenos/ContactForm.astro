@@ -1,0 +1,50 @@
+---
+const inputClasses =
+  "w-full rounded-2xl border border-secondary-200 bg-white px-4 py-3 text-sm text-secondary-500 placeholder:text-secondary-400 focus:border-primary-500 focus:outline-none";
+---
+
+<div class="flex w-full flex-col gap-8 lg:flex-row">
+  <div class="w-full overflow-hidden rounded-2xl lg:max-w-[571px]">
+    <img
+      src="/assets/contactenos/contact-bg.png"
+      alt="Oficinas Macroquil"
+      class="h-[400px] w-full object-cover lg:h-[645px]"
+    />
+  </div>
+
+  <div class="flex w-full flex-col gap-8">
+    <div class="flex flex-col gap-3">
+      <h1 class="text-5xl font-bold leading-[1.1] text-secondary-500">Ponte en Contacto</h1>
+      <p class="max-w-[627px] text-base text-secondary-400">
+        Contamos con canales de atención al cliente para sus requerimientos. Nuestro equipo está
+        listo para responder consultas y gestionar solicitudes.
+      </p>
+    </div>
+
+    <form class="flex flex-col gap-4" action="#" method="post">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <input type="text" name="nombre" placeholder="Nombre" required class={inputClasses} />
+        <input type="text" name="apellido" placeholder="Apellido" required class={inputClasses} />
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <input type="email" name="email" placeholder="Correo electrónico" required class={inputClasses} />
+        <input type="tel" name="telefono" placeholder="Teléfono" class={inputClasses} />
+      </div>
+      <input type="text" name="empresa" placeholder="Empresa" class={inputClasses} />
+      <input type="text" name="asunto" placeholder="Asunto" class={inputClasses} />
+      <textarea name="mensaje" placeholder="Mensaje" rows="4" required class={inputClasses}></textarea>
+
+      <label class="flex items-center gap-2 text-xs text-secondary-500">
+        <input type="checkbox" required class="size-5 rounded border-[1.5px] border-secondary-300" />
+        Acepto los Términos y condiciones y la Política de Privacidad.
+      </label>
+
+      <button
+        type="submit"
+        class="w-fit rounded-circle bg-primary-500 px-6 py-3 text-base font-medium text-neutral-50"
+      >
+        Enviar
+      </button>
+    </form>
+  </div>
+</div>

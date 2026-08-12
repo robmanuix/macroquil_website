@@ -1,0 +1,38 @@
+---
+import { ROUTES } from "../../lib/constants";
+---
+
+<div class="flex w-full items-center gap-6 px-12 py-4 backdrop-blur-md">
+  <a href={ROUTES.HOME} class="flex shrink-0 items-center gap-2.5">
+    <img src="/assets/logos/logo-macroquil-mark.svg" alt="" class="h-[57.4px] w-[85.9px]" />
+    <img src="/assets/logos/logo-macroquil-wordmark.svg" alt="Macroquil" class="h-[15.15px] w-[123.3px]" />
+  </a>
+
+  <button type="button" aria-label="Abrir menú" data-nav-open class="shrink-0 lg:hidden">
+    <img src="/assets/icons/icon-bars.svg" alt="" class="size-[29px]" />
+  </button>
+
+  <form action={ROUTES.PRODUCTOS} class="min-w-px flex-1">
+    <div class="flex w-full items-center gap-2 rounded-[55px] bg-neutral-50 px-4 py-3">
+      <input
+        type="search"
+        name="q"
+        placeholder="Buscar por productos, marcas o categorias"
+        class="w-full min-w-0 flex-1 bg-transparent text-sm text-secondary-400 placeholder:text-secondary-400 focus:outline-none"
+      />
+      <img src="/assets/icons/icon-search.svg" alt="Buscar" class="size-5 shrink-0" />
+    </div>
+  </form>
+
+  <button type="button" aria-label="Carrito" class="shrink-0">
+    <img src="/assets/icons/icon-cart.svg" alt="" class="size-5" />
+  </button>
+
+  <a
+    href="#zona-clientes"
+    class="flex shrink-0 items-center gap-2 rounded-circle bg-primary-500 px-4 pb-3 pt-[13px]"
+  >
+    <img src="/assets/icons/icon-users.svg" alt="" class="size-4" />
+    <span class="whitespace-nowrap text-base font-medium text-neutral-50">Zona de clientes</span>
+  </a>
+</div>

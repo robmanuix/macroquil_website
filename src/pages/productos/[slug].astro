@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumb from "../../components/shared/Breadcrumb.astro";
+import ProductGallery from "../../components/product/ProductGallery.astro";
+import ProductCTA from "../../components/product/ProductCTA.astro";
+import ProductSpecs from "../../components/product/ProductSpecs.astro";
+import ProductGrid from "../../components/product/ProductGrid.astro";
+import { getAllProducts } from "../../lib/repository";
+import { ROUTES } from "../../lib/constants";
+
+export async function getStaticPaths() {
+  const products = getAllProducts();
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const related = getAllProducts()
+  .filter((p) => p.id !== product.id)
+  .slice(0, 4);
+---
+
+<BaseLayout title={product.name}>
+  <Breadcrumb
+    items={[
+      { label: "Inicio", href: ROUTES.HOME },
+      { label: "Productos", href: ROUTES.PRODUCTOS },
+      { label: product.name },
+    ]}
+  />
+
+  <div class="flex flex-col gap-16 px-12 pb-16">
+    <div class="flex flex-col gap-8 lg:flex-row">
+      <ProductGallery product={product} />
+      <div class="flex-1">
+        <ProductCTA product={product} />
+      </div>
+    </div>
+
+    <ProductSpecs product={product} />
+
+    {
+      related.length > 0 && (
+        <section class="flex flex-col items-center gap-16">
+          <h2 class="text-[54px] font-bold leading-[1.1] text-secondary-500">Productos Destacados</h2>
+          <ProductGrid products={related} />
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

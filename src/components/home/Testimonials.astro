@@ -1,0 +1,45 @@
+---
+import { testimonials } from "../../data/mock/testimonials";
+import StarRating from "../shared/StarRating.astro";
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+---
+
+<section class="flex w-full flex-col items-center gap-16 p-12">
+  <div class="flex flex-col items-center gap-4 text-center text-secondary-500">
+    <h2 class="max-w-[655px] text-[54px] font-bold leading-[1.1]">Nuestros Casos de Éxito</h2>
+    <p class="max-w-[814px] text-base">
+      Descubre cómo hemos ayudado a empresas e instituciones a transformar su seguridad con
+      soluciones a medida y resultados comprobados.
+    </p>
+  </div>
+
+  <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    {
+      testimonials.map((t) => (
+        <div class="flex h-[340px] flex-col justify-between rounded-2xl bg-neutral-50 p-6">
+          <div class="flex flex-col gap-3">
+            <p class="text-2xl font-semibold text-secondary-500">{t.title}</p>
+            <p class="text-sm text-secondary-400">{t.quote}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex size-[58px] items-center justify-center rounded-full bg-secondary-200 text-sm font-semibold text-secondary-600">
+              {initials(t.author)}
+            </div>
+            <div class="flex flex-col gap-1">
+              <p class="text-sm text-secondary-500">{t.author}</p>
+              <StarRating />
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

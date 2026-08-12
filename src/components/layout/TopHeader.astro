@@ -1,0 +1,14 @@
+---
+import { getAllBranches } from "../../lib/repository";
+
+const branches = getAllBranches();
+---
+
+<div class="flex h-10 w-full items-center justify-center bg-primary-500">
+  <div class="flex items-center gap-3">
+    <img src="/assets/icons/icon-map-pin.svg" alt="" class="h-[19px] w-[18px]" />
+    <p class="whitespace-nowrap text-sm text-white">
+      {branches.length} Sucursales a Nivel Nacional
+    </p>
+  </div>
+</div>

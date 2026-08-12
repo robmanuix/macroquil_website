@@ -1,0 +1,18 @@
+---
+import { getAllBrands } from "../../lib/repository";
+
+const brands = getAllBrands();
+---
+
+<section class="flex w-full items-center gap-8 px-12 py-8">
+  <p class="w-24 shrink-0 text-lg font-semibold text-secondary-500">
+    Garantía de marcas expertas
+  </p>
+  <div class="flex flex-1 items-center justify-between gap-8 overflow-x-auto">
+    {
+      brands.map((brand) => (
+        <img src={brand.logo} alt={brand.name} class="h-[50px] w-auto shrink-0 opacity-80" />
+      ))
+    }
+  </div>
+</section>

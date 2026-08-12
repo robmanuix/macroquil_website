@@ -1,0 +1,12 @@
+---
+interface Props {
+  src: string;
+  alt?: string;
+  class?: string;
+}
+const { src, alt = "", class: className = "h-[550px]" } = Astro.props;
+---
+
+<div class:list={["w-full overflow-hidden rounded-2xl", className]}>
+  <img src={src} alt={alt} class="size-full object-cover" />
+</div>

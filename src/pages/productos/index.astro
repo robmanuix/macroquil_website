@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumb from "../../components/shared/Breadcrumb.astro";
+import ProductsSidebar from "../../components/product/ProductsSidebar.astro";
+import ProductsToolbar from "../../components/product/ProductsToolbar.astro";
+import ProductGrid from "../../components/product/ProductGrid.astro";
+import { getAllProducts } from "../../lib/repository";
+import { ROUTES } from "../../lib/constants";
+
+const products = getAllProducts();
+---
+
+<BaseLayout title="Productos">
+  <Breadcrumb items={[{ label: "Inicio", href: ROUTES.HOME }, { label: "Productos" }]} />
+
+  <div class="flex w-full gap-6 px-12 pb-16">
+    <ProductsSidebar />
+    <div class="flex min-w-0 flex-1 flex-col gap-6">
+      <ProductsToolbar total={products.length} shown={products.length} />
+      <ProductGrid products={products} />
+    </div>
+  </div>
+</BaseLayout>

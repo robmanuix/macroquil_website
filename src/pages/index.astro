@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSlider from "../components/home/HeroSlider.astro";
+import BrandCarousel from "../components/home/BrandCarousel.astro";
+import SolutionsBlock from "../components/home/SolutionsBlock.astro";
+import WhyMacroquil from "../components/home/WhyMacroquil.astro";
+import Testimonials from "../components/home/Testimonials.astro";
+import FeaturedProducts from "../components/home/FeaturedProducts.astro";
+import DistributorBanner from "../components/home/DistributorBanner.astro";
+---
+
+<BaseLayout title="Inicio">
+  <div class="px-12 pt-12">
+    <HeroSlider />
+  </div>
+  <BrandCarousel />
+  <SolutionsBlock />
+  <WhyMacroquil />
+  <Testimonials />
+  <FeaturedProducts />
+  <DistributorBanner />
+</BaseLayout>

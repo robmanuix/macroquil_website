@@ -1,0 +1,45 @@
+---
+import { getAllCategories } from "../../lib/repository";
+
+const categories = getAllCategories();
+---
+
+<aside class="flex w-full max-w-[318px] flex-col gap-2 text-secondary-500">
+  <h2 class="text-2xl font-semibold">Categorias</h2>
+
+  <div class="flex flex-col divide-y divide-secondary-100 rounded-2xl border border-secondary-100">
+    <a href="/productos" class="flex items-center justify-between px-3 py-3.5 text-base font-medium">
+      <span>Todas las Categorias</span>
+      <span class="text-sm text-secondary-400">120</span>
+    </a>
+    {
+      categories.map((cat) => (
+        <a
+          href={`/productos?categoria=${cat.slug}`}
+          class="flex items-center gap-2 px-3 py-3 pl-12 text-base text-secondary-400 hover:text-primary-500"
+        >
+          {cat.name}
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="mt-2 flex flex-col divide-y divide-secondary-100 border-y border-secondary-100">
+    <button type="button" class="flex items-center justify-between px-3 py-2.5 text-base">
+      <span>Todas las Marcas</span>
+      <img src="/assets/icons/icon-angle-down.svg" alt="" class="size-6" />
+    </button>
+    <button type="button" class="flex items-center justify-between px-3 py-2.5 text-base">
+      <span>Más Destacadas</span>
+      <img src="/assets/icons/icon-angle-down.svg" alt="" class="size-6" />
+    </button>
+    <button type="button" class="flex items-center justify-between px-3 py-2.5 text-base">
+      <span>Promociones</span>
+      <img src="/assets/icons/icon-angle-down.svg" alt="" class="size-6" />
+    </button>
+  </div>
+
+  <div class="mt-6 flex h-[405px] w-full items-center justify-center rounded-2xl bg-neutral-50 text-sm text-secondary-400">
+    Espacio publicitario
+  </div>
+</aside>

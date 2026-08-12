@@ -1,0 +1,22 @@
+---
+interface Props {
+  total: number;
+  shown: number;
+}
+const { total, shown } = Astro.props;
+---
+
+<div class="flex w-full items-center justify-between border-b border-secondary-100 pb-4">
+  <p class="text-sm text-secondary-400">
+    Mostrando del 1 al {shown} de {total} resultados
+  </p>
+  <div class="flex items-center gap-3">
+    <span class="text-sm text-secondary-500">Ordenar por:</span>
+    <select class="rounded-2xl border border-secondary-200 px-4 py-2 text-sm text-secondary-500 focus:outline-none">
+      <option>Más relevantes</option>
+      <option>Precio: menor a mayor</option>
+      <option>Precio: mayor a menor</option>
+      <option>Más recientes</option>
+    </select>
+  </div>
+</div>

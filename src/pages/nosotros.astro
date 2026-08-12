@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumb from "../components/shared/Breadcrumb.astro";
+import IntroSection from "../components/nosotros/IntroSection.astro";
+import HeroImage from "../components/nosotros/HeroImage.astro";
+import MissionVisionValues from "../components/nosotros/MissionVisionValues.astro";
+import BrandCarousel from "../components/home/BrandCarousel.astro";
+import DistributorBanner from "../components/home/DistributorBanner.astro";
+import { ROUTES } from "../lib/constants";
+---
+
+<BaseLayout title="Nosotros">
+  <Breadcrumb
+    items={[
+      { label: "Inicio", href: ROUTES.HOME },
+      { label: "Nosotros", href: ROUTES.NOSOTROS },
+      { label: "Empresa" },
+    ]}
+  />
+
+  <IntroSection />
+
+  <div class="px-12">
+    <HeroImage src="/assets/nosotros/nosotros-hero.png" />
+  </div>
+
+  <BrandCarousel />
+  <MissionVisionValues />
+  <DistributorBanner />
+</BaseLayout>

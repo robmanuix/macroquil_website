@@ -1,0 +1,49 @@
+---
+import { solutions } from "../../data/mock/solutions";
+---
+
+<section class="flex w-full flex-col items-center gap-16 p-12">
+  <div class="flex flex-col items-center gap-4 text-center text-secondary-500">
+    <h2 class="max-w-[655px] text-[54px] font-bold leading-[1.1]">
+      Soluciones Integrales de Seguridad
+    </h2>
+    <p class="max-w-[814px] text-base">
+      Ofrecemos tecnologías avanzadas de control de acceso, monitoreo y protección para
+      garantizar la seguridad de personas, activos e instalaciones.
+    </p>
+  </div>
+
+  <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    {
+      solutions.map((s) => (
+        <div
+          class="relative flex h-[380px] items-start overflow-hidden rounded-2xl px-8 py-8 bg-cover bg-center"
+          style={`background-image: linear-gradient(rgba(51,58,62,0.35), rgba(51,58,62,0.35)), url(${s.image})`}
+        >
+          <div class="flex h-full w-full flex-col justify-between">
+            <p class="text-[36px] leading-[1.1] tracking-wide text-white">
+              {s.label}
+              <br />
+              <span class="font-extrabold italic">{s.highlight}</span>
+            </p>
+            <a
+              href="/productos"
+              aria-label={`Ver soluciones para ${s.highlight}`}
+              class="ml-auto flex items-center justify-center rounded-circle bg-primary-500 p-3"
+            >
+              <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-7" />
+            </a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <a
+    href="/productos"
+    class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
+  >
+    Ver Nuestro Catálogo
+    <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
+  </a>
+</section>

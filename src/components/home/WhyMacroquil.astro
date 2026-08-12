@@ -1,0 +1,42 @@
+---
+import { valueProps } from "../../data/mock/value-props";
+---
+
+<section class="w-full px-12">
+  <div
+    class="relative flex w-full flex-col items-end gap-16 overflow-hidden rounded-2xl px-12 py-24 bg-cover bg-center"
+    style="background-image: linear-gradient(rgba(51,58,62,0.35), rgba(51,58,62,0.35)), url(/assets/home/aliado-estrategico-bg.png)"
+  >
+    <div class="flex w-full max-w-[658px] flex-col items-end gap-6 self-end text-right">
+      <p class="text-[48px] leading-[1.2] text-white">
+        Tu <span class="italic">Aliado Estratégico</span> en <span class="italic">Seguridad Digital.</span>
+      </p>
+      <p class="text-base text-white">
+        Somos un equipo apasionado por brindar soluciones tecnológicas que resuelven tus
+        necesidades empresariales. Diseñamos productos para que las pequeñas y medianas empresas
+        optimicen su rendimiento.
+      </p>
+      <a
+        href="/nosotros"
+        class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
+      >
+        Sobre Nosotros
+        <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
+      </a>
+    </div>
+
+    <div class="flex w-full flex-col justify-between gap-8 md:flex-row">
+      {
+        valueProps.map((v) => (
+          <div class="flex w-full max-w-[380px] items-start gap-3">
+            <img src={v.icon} alt="" class="size-12 shrink-0" />
+            <div class="flex flex-1 flex-col gap-2 text-white">
+              <p class="text-2xl font-bold">{v.title}</p>
+              <p class="text-base">{v.description}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

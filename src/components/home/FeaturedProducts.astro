@@ -1,0 +1,23 @@
+---
+import { getFeaturedProducts } from "../../lib/repository";
+import ProductGrid from "../product/ProductGrid.astro";
+import { ROUTES } from "../../lib/constants";
+
+const products = getFeaturedProducts();
+---
+
+<section class="flex w-full flex-col items-center gap-16 p-12">
+  <div class="flex flex-col items-center gap-4 text-center text-secondary-500">
+    <h2 class="max-w-[655px] text-[54px] font-bold leading-[1.1]">Productos Destacados</h2>
+  </div>
+
+  <ProductGrid products={products} />
+
+  <a
+    href={ROUTES.PRODUCTOS}
+    class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
+  >
+    Ver todos los productos
+    <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
+  </a>
+</section>

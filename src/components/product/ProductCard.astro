@@ -1,0 +1,33 @@
+---
+import type { Product } from "../../types";
+import { ROUTES } from "../../lib/constants";
+import { getCategoryById } from "../../lib/repository";
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const category = getCategoryById(product.categoryId);
+---
+
+<a href={ROUTES.producto(product.slug)} class="group flex w-full flex-col overflow-hidden rounded-2xl bg-neutral-50">
+  <div class="aspect-square w-full overflow-hidden">
+    <img
+      src={product.images[0]}
+      alt={product.name}
+      class="size-full object-cover transition-transform group-hover:scale-105"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2 p-4">
+    <div class="flex min-w-0 flex-col">
+      <p class="truncate text-base font-semibold uppercase text-secondary-500">{product.name}</p>
+      <p class="text-sm text-secondary-400">{category?.name ?? "Categoría"}</p>
+    </div>
+    <span
+      aria-hidden="true"
+      class="flex size-12 shrink-0 items-center justify-center rounded-full bg-white"
+    >
+      <img src="/assets/icons/icon-cart.svg" alt="" class="size-6" />
+    </span>
+  </div>
+</a>
