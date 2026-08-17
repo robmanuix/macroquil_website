@@ -1,3 +1,5 @@
+export type HeroAlign = "left" | "right" | "center";
+
 export interface HeroSlide {
   eyebrow: string;
   title: string[];
@@ -5,18 +7,40 @@ export interface HeroSlide {
   primaryCta: { label: string; href: string };
   secondaryCta: { label: string; href: string };
   image: string;
+  align: HeroAlign;
 }
 
-// Fase 1: un solo slide con contenido real extraído de Figma (nodeId 2154:465).
-// El componente ya soporta un arreglo de slides para cuando se agreguen 2-4 más.
+// Cada imagen fue compuesta dejando el espacio negativo del lado que indica
+// su nombre (slide_align_left/right/center), para que el copy se apoye ahí.
 export const heroSlides: HeroSlide[] = [
   {
-    eyebrow: "SERIES",
-    title: ["Vigilancia Inteligente", "de Vanguardia"],
+    eyebrow: "AUTOMATIZACIÓN",
+    title: ["Control Inteligente", "en la Palma de tu Mano"],
     description:
-      "Un sistema de vigilancia innovador que permite acceso rápido y seguro sin contacto.",
-    primaryCta: { label: "Comprar ahora", href: "/productos" },
+      "Gestiona cámaras, alarmas y accesos desde un solo panel táctil, en cualquier momento.",
+    primaryCta: { label: "Ver catálogo", href: "/productos" },
     secondaryCta: { label: "Más información", href: "/productos" },
-    image: "/assets/hero/hero-slide-01.png",
+    image: "/assets/hero/slide_align_left.webp",
+    align: "left",
+  },
+  {
+    eyebrow: "VIGILANCIA 24/7",
+    title: ["Protección Total", "para tu Hogar y Familia"],
+    description:
+      "Cámaras de videovigilancia de alta definición con monitoreo remoto y alertas en tiempo real.",
+    primaryCta: { label: "Comprar ahora", href: "/productos" },
+    secondaryCta: { label: "Solicitar asesoría", href: "/contactenos" },
+    image: "/assets/hero/slide_align_right.webp",
+    align: "right",
+  },
+  {
+    eyebrow: "MACROQUIL",
+    title: ["Seguridad Electrónica", "Simple de Usar"],
+    description:
+      "Soluciones intuitivas para hogares y empresas, respaldadas por más de 25 años de experiencia.",
+    primaryCta: { label: "Conoce nuestras soluciones", href: "/productos" },
+    secondaryCta: { label: "Contáctanos", href: "/contactenos" },
+    image: "/assets/hero/slide_align_center.webp",
+    align: "center",
   },
 ];

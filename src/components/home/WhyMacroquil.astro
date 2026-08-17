@@ -2,41 +2,177 @@
 import { valueProps } from "../../data/mock/value-props";
 ---
 
-<section class="w-full px-12">
-  <div
-    class="relative flex w-full flex-col items-end gap-16 overflow-hidden rounded-2xl px-12 py-24 bg-cover bg-center"
-    style="background-image: linear-gradient(rgba(51,58,62,0.35), rgba(51,58,62,0.35)), url(/assets/home/aliado-estrategico-bg.png)"
-  >
-    <div class="flex w-full max-w-[658px] flex-col items-end gap-6 self-end text-right">
-      <p class="text-[48px] leading-[1.2] text-white">
-        Tu <span class="italic">Aliado Estratégico</span> en <span class="italic">Seguridad Digital.</span>
-      </p>
-      <p class="text-base text-white">
-        Somos un equipo apasionado por brindar soluciones tecnológicas que resuelven tus
-        necesidades empresariales. Diseñamos productos para que las pequeñas y medianas empresas
-        optimicen su rendimiento.
-      </p>
-      <a
-        href="/nosotros"
-        class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
-      >
-        Sobre Nosotros
-        <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
-      </a>
-    </div>
+{
+  /*
+    Momento de scroll orquestado: la sección se fija (position: sticky,
+    a pantalla completa) mientras el usuario recorre un tramo extra de
+    scroll (el "track" de abajo). Mientras tanto:
+      1) el ancho de la tarjeta pasa de pantalla completa al ancho de
+         contenido normal del sitio (igual al resto de secciones),
+      2) el bloque de copy (derecha, centrado verticalmente) aparece con
+         fade + desplazamiento vertical ("fade-down-up"),
+      3) ese bloque sube levemente, el fondo se desenfoca progresivamente
+         y los 3 bloques de valores aparecen con el mismo efecto,
+         escalonados uno a uno.
+    Todo queda deshabilitado si el usuario prefiere menos movimiento (ver
+    global.css) — se muestra directamente en su estado final.
+  */
+}
+<section class="relative w-full" style="height: 380vh;" data-why-track>
+  <div class="sticky top-0 h-screen w-full" data-why-sticky>
+    <div
+      class="relative mx-auto flex h-full flex-col justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20 lg:px-12 lg:py-24"
+      data-why-card
+    >
+      <img
+        src="/assets/home/aliado-estrategico-bg.png"
+        alt=""
+        class="pointer-events-none absolute inset-0 size-full object-cover"
+        data-why-bg
+      />
+      <div class="pointer-events-none absolute inset-0 bg-secondary-900/35" />
 
-    <div class="flex w-full flex-col justify-between gap-8 md:flex-row">
-      {
-        valueProps.map((v) => (
-          <div class="flex w-full max-w-[380px] items-start gap-3">
-            <img src={v.icon} alt="" class="size-12 shrink-0" />
-            <div class="flex flex-1 flex-col gap-2 text-white">
-              <p class="text-2xl font-bold">{v.title}</p>
-              <p class="text-base">{v.description}</p>
-            </div>
-          </div>
-        ))
-      }
+      <div class="relative flex w-full flex-col gap-14 sm:gap-16 lg:gap-20">
+        <div
+          class="flex w-full max-w-[658px] flex-col items-center gap-6 text-center md:items-end md:self-end md:text-right"
+          data-why-copy
+        >
+          <p class="text-3xl leading-[1.2] text-white sm:text-4xl lg:text-[48px]">
+            Tu <span class="italic">Aliado Estratégico</span> en <span class="italic">Seguridad Digital.</span>
+          </p>
+          <p class="text-base text-white">
+            Somos un equipo apasionado por brindar soluciones tecnológicas que resuelven tus
+            necesidades empresariales. Diseñamos productos para que las pequeñas y medianas
+            empresas optimicen su rendimiento.
+          </p>
+          <a
+            href="/nosotros"
+            class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-3 text-base font-medium text-neutral-50"
+          >
+            Sobre Nosotros
+            <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" />
+          </a>
+        </div>
+
+        <div class="flex w-full flex-col justify-between gap-10 sm:gap-12 md:flex-row">
+          {
+            valueProps.map((v) => (
+              <div class="flex w-full max-w-[380px] items-start gap-3" data-why-value-item>
+                <img src={v.icon} alt="" class="size-12 shrink-0" />
+                <div class="flex flex-1 flex-col gap-2 text-white">
+                  <p class="text-2xl font-bold">{v.title}</p>
+                  <p class="text-base">{v.description}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  function initWhyScrollFx() {
+    const track = document.querySelector<HTMLElement>("[data-why-track]");
+    const sticky = document.querySelector<HTMLElement>("[data-why-sticky]");
+    const card = document.querySelector<HTMLElement>("[data-why-card]");
+    const bg = document.querySelector<HTMLElement>("[data-why-bg]");
+    const copy = document.querySelector<HTMLElement>("[data-why-copy]");
+    const valueItems = Array.from(document.querySelectorAll<HTMLElement>("[data-why-value-item]"));
+    if (!track || !sticky || !card || !bg || !copy) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // En mobile la sección no se fija a pantalla completa (ver global.css,
+    // mismo breakpoint que el stacking de los 3 bloques de valores más
+    // abajo) — el copy no entraba completo en 100dvh y quedaba cortado.
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+
+    // Igual al padding lateral responsive de la tarjeta (px-4/sm:px-6/lg:px-12),
+    // a ambos lados — así el ancho final coincide con el resto de secciones
+    // en cualquier tamaño de pantalla.
+    function shrinkPx() {
+      const w = window.innerWidth;
+      if (w >= 1024) return 96;
+      if (w >= 640) return 48;
+      return 32;
+    }
+    const REVEAL_OFFSET = 40; // px de desplazamiento del fade-down-up
+    const LIFT_OFFSET = 24; // px que sube el copy al entrar la etapa 3
+    const MAX_BLUR = 8; // px de blur del fondo cuando aparecen los 3 bloques
+    const MAX_RADIUS = 16; // px — rounded-2xl, solo aparece al reducirse el ancho
+
+    function clamp01(x: number) {
+      return Math.min(1, Math.max(0, x));
+    }
+    function mapRange(x: number, inMin: number, inMax: number, outMin: number, outMax: number) {
+      const t = clamp01((x - inMin) / (inMax - inMin));
+      return outMin + t * (outMax - outMin);
+    }
+    function fadeDownUp(el: HTMLElement, t: number, extraLift = 0) {
+      el.style.opacity = String(t);
+      el.style.transform = `translateY(${(1 - t) * REVEAL_OFFSET - extraLift}px)`;
+    }
+
+    let ticking = false;
+    let wasActive = false;
+
+    function update() {
+      ticking = false;
+      const trackRect = track!.getBoundingClientRect();
+      const scrollable = track!.offsetHeight - sticky!.offsetHeight;
+      const progress = scrollable > 0 ? clamp01(-trackRect.top / scrollable) : 1;
+
+      // Mientras el track está en juego (desde que llegamos hasta que lo
+      // dejamos atrás), le avisamos al clon del header para que se oculte
+      // y no rompa el momento a pantalla completa.
+      const isActive = trackRect.top <= 0 && trackRect.bottom > 0;
+      if (isActive !== wasActive) {
+        wasActive = isActive;
+        window.dispatchEvent(new CustomEvent("fullbleed-section-active", { detail: { active: isActive } }));
+      }
+
+      // Etapa 1 (0 → 0.20): el ancho pasa de pantalla completa al ancho normal,
+      // y los bordes van de rectos a redondeados en el mismo tramo.
+      const widthT = mapRange(progress, 0, 0.2, 0, 1);
+      card!.style.width = `calc(100% - ${widthT * shrinkPx()}px)`;
+      card!.style.borderRadius = `${widthT * MAX_RADIUS}px`;
+
+      // Etapa 2 (0.20 → 0.50): entra el copy.
+      const copyT = mapRange(progress, 0.2, 0.5, 0, 1);
+
+      // Etapa 3 (0.50 → 1): el copy sube un poco, el fondo se desenfoca
+      // y los 3 valores entran escalonados, uno a uno.
+      const liftT = mapRange(progress, 0.5, 0.58, 0, 1);
+      fadeDownUp(copy!, copyT, liftT * LIFT_OFFSET);
+
+      const blurT = mapRange(progress, 0.5, 0.68, 0, 1);
+      bg!.style.filter = `blur(${blurT * MAX_BLUR}px)`;
+
+      valueItems.forEach((el, i) => {
+        const start = 0.55 + i * 0.14;
+        const t = mapRange(progress, start, start + 0.2, 0, 1);
+        fadeDownUp(el, t);
+      });
+    }
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    // Estado inicial (antes de que el usuario haga scroll hasta acá).
+    card.style.width = "100%";
+    card.style.borderRadius = "0px";
+    bg.style.filter = "blur(0px)";
+    fadeDownUp(copy, 0);
+    valueItems.forEach((el) => fadeDownUp(el, 0));
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", update);
+  }
+
+  initWhyScrollFx();
+</script>

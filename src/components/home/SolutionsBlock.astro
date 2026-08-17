@@ -2,9 +2,9 @@
 import { solutions } from "../../data/mock/solutions";
 ---
 
-<section class="flex w-full flex-col items-center gap-16 p-12">
+<section class="flex w-full flex-col items-center gap-10 p-4 sm:gap-12 sm:p-8 lg:gap-16 lg:p-12">
   <div class="flex flex-col items-center gap-4 text-center text-secondary-500">
-    <h2 class="max-w-[655px] text-[54px] font-bold leading-[1.1]">
+    <h2 class="max-w-[655px] text-3xl font-bold leading-[1.15] sm:text-4xl lg:text-[54px] lg:leading-[1.1]">
       Soluciones Integrales de Seguridad
     </h2>
     <p class="max-w-[814px] text-base">
@@ -13,37 +13,148 @@ import { solutions } from "../../data/mock/solutions";
     </p>
   </div>
 
-  <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-    {
-      solutions.map((s) => (
-        <div
-          class="relative flex h-[380px] items-start overflow-hidden rounded-2xl px-8 py-8 bg-cover bg-center"
-          style={`background-image: linear-gradient(rgba(51,58,62,0.35), rgba(51,58,62,0.35)), url(${s.image})`}
-        >
-          <div class="flex h-full w-full flex-col justify-between">
-            <p class="text-[36px] leading-[1.1] tracking-wide text-white">
-              {s.label}
-              <br />
-              <span class="font-extrabold italic">{s.highlight}</span>
-            </p>
-            <a
-              href="/productos"
-              aria-label={`Ver soluciones para ${s.highlight}`}
-              class="ml-auto flex items-center justify-center rounded-circle bg-primary-500 p-3"
+  <div class="w-full">
+    <div class="solutions-carousel touch-pan-y select-none overflow-hidden" data-solutions-carousel>
+      <div class="solutions-track flex gap-6" data-solutions-track>
+        {
+          solutions.map((s) => (
+            <div
+              class="relative h-[380px] w-full shrink-0 overflow-hidden rounded-2xl bg-cover bg-center px-8 py-8 sm:w-[calc(50%-12px)]"
+              style={`background-image: linear-gradient(rgba(51,58,62,0.35), rgba(51,58,62,0.35)), url(${s.image})`}
+              data-solutions-item
             >
-              <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-7" />
-            </a>
-          </div>
-        </div>
-      ))
-    }
+              <div class="pointer-events-none flex h-full w-full flex-col justify-between">
+                <p class="text-2xl leading-[1.15] tracking-wide text-white sm:text-[36px] sm:leading-[1.1]">
+                  {s.label}
+                  <br />
+                  <span class="font-extrabold italic">{s.highlight}</span>
+                </p>
+                <a
+                  href="/productos"
+                  aria-label={`Ver soluciones para ${s.highlight}`}
+                  class="pointer-events-auto ml-auto flex items-center justify-center rounded-circle bg-primary-500 p-3"
+                >
+                  <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" draggable={false} />
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-6 flex items-center justify-center gap-3" data-solutions-dots></div>
   </div>
 
   <a
     href="/productos"
-    class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
+    class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-3 text-base font-medium text-neutral-50"
   >
     Ver Nuestro Catálogo
-    <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
+    <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" />
   </a>
 </section>
+
+<script>
+  function initSolutionsCarousel() {
+    const root = document.querySelector<HTMLElement>("[data-solutions-carousel]");
+    const track = document.querySelector<HTMLElement>("[data-solutions-track]");
+    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-solutions-item]"));
+    const dotsContainer = document.querySelector<HTMLElement>("[data-solutions-dots]");
+    if (!root || !track || !dotsContainer || items.length === 0) return;
+
+    let index = 0;
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let dragDelta = 0;
+    let baseTranslate = 0;
+
+    function maxTranslate() {
+      return Math.max(0, track!.scrollWidth - root!.clientWidth);
+    }
+
+    function targetTranslate(i: number) {
+      return Math.min(items[i].offsetLeft, maxTranslate());
+    }
+
+    function applyTranslate(px: number, animate: boolean) {
+      track!.style.transition = animate ? "transform 400ms ease" : "none";
+      track!.style.transform = `translateX(-${px}px)`;
+    }
+
+    function updateDots() {
+      Array.from(dotsContainer!.children).forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === index);
+      });
+    }
+
+    function goTo(i: number, animate = true) {
+      index = Math.max(0, Math.min(i, items.length - 1));
+      applyTranslate(targetTranslate(index), animate);
+      updateDots();
+    }
+
+    items.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "carousel-dot";
+      dot.setAttribute("aria-label", `Ir a la solución ${i + 1}`);
+      dot.addEventListener("click", () => goTo(i));
+      dotsContainer!.appendChild(dot);
+    });
+
+    function onPointerDown(e: PointerEvent) {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      baseTranslate = targetTranslate(index);
+      applyTranslate(baseTranslate, false);
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      if (!dragging) return;
+      dragDelta = e.clientX - startX;
+      // Umbral en px antes de considerar drag (no un click con temblor).
+      if (Math.abs(dragDelta) > 8) moved = true;
+      const next = Math.min(Math.max(baseTranslate - dragDelta, 0), maxTranslate());
+      applyTranslate(next, false);
+    }
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        const THRESHOLD = 40;
+        if (dragDelta < -THRESHOLD && index < items.length - 1) goTo(index + 1);
+        else if (dragDelta > THRESHOLD && index > 0) goTo(index - 1);
+        else goTo(index);
+      }
+    }
+
+    root.addEventListener("pointerdown", onPointerDown);
+    root.addEventListener("pointermove", onPointerMove);
+    root.addEventListener("pointerup", endDrag);
+    root.addEventListener("pointerleave", endDrag);
+    root.addEventListener("pointercancel", endDrag);
+
+    // Evita que un drag termine disparando el click del botón de una tarjeta.
+    root.addEventListener(
+      "click",
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+        }
+      },
+      true
+    );
+
+    window.addEventListener("resize", () => goTo(index, false));
+
+    goTo(0, false);
+  }
+
+  initSolutionsCarousel();
+</script>

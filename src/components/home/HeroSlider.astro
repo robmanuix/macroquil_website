@@ -1,61 +1,324 @@
 ---
 import { Image } from "astro:assets";
-import heroSlide01 from "../../assets/hero/hero-slide-01.png";
-import { heroSlides } from "../../data/mock/hero";
+import slideAlignLeft from "../../assets/hero/slide_align_left.webp";
+import slideAlignRight from "../../assets/hero/slide_align_right.webp";
+import slideAlignCenter from "../../assets/hero/slide_align_center.webp";
+import { heroSlides, type HeroAlign } from "../../data/mock/hero";
 
 const images: Record<string, ImageMetadata> = {
-  "/assets/hero/hero-slide-01.png": heroSlide01,
+  "/assets/hero/slide_align_left.webp": slideAlignLeft,
+  "/assets/hero/slide_align_right.webp": slideAlignRight,
+  "/assets/hero/slide_align_center.webp": slideAlignCenter,
 };
+
+// Overlay en gradiente: oscurece detrás del copy y se aclara hacia la foto,
+// coherente con el lado en el que Figma/las fotos dejan el espacio negativo.
+const overlayByAlign: Record<HeroAlign, string> = {
+  left: "bg-gradient-to-r from-secondary-900/75 via-secondary-900/35 to-transparent",
+  right: "bg-gradient-to-l from-secondary-900/75 via-secondary-900/35 to-transparent",
+  center: "bg-gradient-to-r from-secondary-900/60 via-secondary-900/70 to-secondary-900/60",
+};
+
+const copyLayoutByAlign: Record<
+  HeroAlign,
+  { wrapperPosition: string; items: string; text: string; cta: string }
+> = {
+  left: { wrapperPosition: "left-6 lg:left-12", items: "items-start", text: "text-left", cta: "justify-start" },
+  right: { wrapperPosition: "right-6 lg:right-12", items: "items-end", text: "text-right", cta: "justify-end" },
+  center: {
+    wrapperPosition: "left-1/2 -translate-x-1/2",
+    items: "items-center",
+    text: "text-center",
+    cta: "justify-center",
+  },
+};
+
+const perSlideSeconds = 6;
 ---
 
-<section class="relative h-[600px] w-full overflow-hidden rounded-2xl">
-  {
-    heroSlides.map((slide, i) => (
-      <div class:list={["absolute inset-0", i > 0 && "hidden"]}>
-        <Image
-          src={images[slide.image]}
-          alt=""
-          class="absolute inset-0 size-full object-cover"
-          widths={[640, 1024, 1440]}
-          sizes="100vw"
-        />
-        <div class="absolute inset-0 bg-secondary-500/35" />
-        <div class="absolute left-12 top-1/2 flex w-[888px] max-w-[85%] -translate-y-1/2 flex-col gap-2">
-          <p class="text-2xl font-medium text-white">{slide.eyebrow}</p>
-          <h1 class="text-5xl font-bold leading-[1.1] tracking-wide text-white md:text-[72px]">
-            {slide.title.map((line) => (
-              <span class="block">{line}</span>
-            ))}
-          </h1>
-          <p class="max-w-[574px] text-base text-white">{slide.description}</p>
-          <div class="flex gap-3 py-3">
-            <a
-              href={slide.primaryCta.href}
-              class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
-            >
-              {slide.primaryCta.label}
-              <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
-            </a>
-            <a
-              href={slide.secondaryCta.href}
-              class="flex items-center gap-2 rounded-circle border-[1.5px] border-neutral-50 px-5 py-4 text-base font-medium text-neutral-50"
-            >
-              {slide.secondaryCta.label}
-            </a>
-          </div>
-        </div>
-      </div>
-    ))
-  }
-  {
-    heroSlides.length > 1 && (
-      <div class="absolute bottom-[39px] right-[45px] flex h-1.5 gap-2">
-        {heroSlides.map((_, i) => (
-          <div
-            class:list={["h-full w-20 rounded-3xl", i === 0 ? "bg-primary-500" : "bg-white/50"]}
+<section
+  class="hero-carousel relative h-[520px] w-full touch-pan-y select-none overflow-hidden rounded-2xl sm:h-[560px] lg:h-[600px]"
+  data-hero-carousel
+  style={`--hero-duration:${perSlideSeconds}s;`}
+>
+  <div class="absolute inset-0" data-hero-visuals>
+    {
+      heroSlides.map((slide, i) => (
+        <div class="hero-visual absolute inset-0" data-hero-visual data-index={i}>
+          <Image
+            src={images[slide.image]}
+            alt=""
+            class="pointer-events-none absolute inset-0 size-full object-cover"
+            widths={[640, 1024, 1728]}
+            sizes="100vw"
+            draggable={false}
           />
-        ))}
-      </div>
-    )
+          <div class:list={["pointer-events-none absolute inset-0", overlayByAlign[slide.align]]} />
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="absolute inset-0 z-10">
+    {
+      heroSlides.map((slide, i) => {
+        const layout = copyLayoutByAlign[slide.align];
+        return (
+          <div
+            class={`absolute top-1/2 w-[888px] max-w-[85%] -translate-y-1/2 ${layout.wrapperPosition}`}
+          >
+            <div class={`hero-copy flex flex-col gap-2 ${layout.items}`} data-hero-copy data-index={i}>
+              <p class={`text-lg font-medium text-white sm:text-2xl ${layout.text}`}>{slide.eyebrow}</p>
+              <h1
+                class={`text-3xl font-bold leading-[1.15] tracking-wide text-white sm:text-5xl md:text-[72px] ${layout.text}`}
+              >
+                {slide.title.map((line) => (
+                  <span class="block">{line}</span>
+                ))}
+              </h1>
+              <p class={`max-w-[574px] text-sm text-white sm:text-base ${layout.text}`}>{slide.description}</p>
+              <div class={`flex flex-wrap gap-3 py-3 ${layout.cta}`}>
+                <a
+                  href={slide.primaryCta.href}
+                  class="flex items-center gap-2 rounded-circle bg-primary-500 px-4 py-2.5 text-sm font-medium text-neutral-50 sm:px-5 sm:py-3 sm:text-base"
+                >
+                  {slide.primaryCta.label}
+                  <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" />
+                </a>
+                <a
+                  href={slide.secondaryCta.href}
+                  class="flex items-center gap-2 rounded-circle border-[1.5px] border-neutral-50 px-4 py-2.5 text-sm font-medium text-neutral-50 sm:px-5 sm:py-3 sm:text-base"
+                >
+                  {slide.secondaryCta.label}
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+
+  {
+    /* Indicador de recarga — fiel al elemento de Figma (barra 80x6px,
+       bottom-[39px] right-[45px]): la porción roja crece durante el tiempo
+       que el slide activo permanece en pantalla, se pausa con el hover/drag
+       y avanza al slide siguiente al completarse. */
   }
+  <div class="hero-progress absolute bottom-[39px] right-[45px] z-10 h-1.5 w-20 overflow-hidden rounded-3xl bg-white/50">
+    <div class="hero-progress-fill h-full w-0 rounded-3xl bg-primary-500" data-hero-progress />
+  </div>
 </section>
+
+<script>
+  function initHeroCarousel() {
+    const root = document.querySelector<HTMLElement>("[data-hero-carousel]");
+    const visuals = Array.from(document.querySelectorAll<HTMLElement>("[data-hero-visual]"));
+    const copies = Array.from(document.querySelectorAll<HTMLElement>("[data-hero-copy]"));
+    const progressFill = document.querySelector<HTMLElement>("[data-hero-progress]");
+    if (!root || visuals.length === 0) return;
+
+    const count = visuals.length;
+    const FAST_MS = 550; // el slide entrante: rápido, por encima
+    const SLOW_MS = 850; // el slide saliente: lento, por debajo
+    const OUTGOING_DISTANCE = 32; // % que recorre el saliente antes de quedar cubierto
+    const INCOMING_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+    let current = 0;
+    let animating = false;
+
+    function setInstant(el: HTMLElement, xPercent: number, z: number) {
+      el.style.transition = "none";
+      el.style.zIndex = String(z);
+      el.style.transform = `translateX(${xPercent}%)`;
+      void el.offsetWidth;
+    }
+
+    function nextIndex(i: number) {
+      return (i + 1) % count;
+    }
+    function prevIndex(i: number) {
+      return (i - 1 + count) % count;
+    }
+
+    function parkNeighbors() {
+      visuals.forEach((el, i) => {
+        if (i === current) setInstant(el, 0, 2);
+        else if (i === nextIndex(current)) setInstant(el, 100, 1);
+        else if (i === prevIndex(current)) setInstant(el, -100, 1);
+        else setInstant(el, 100, 0);
+      });
+    }
+
+    function setCopy(index: number) {
+      copies.forEach((c, i) => c.classList.toggle("is-active", i === index));
+    }
+
+    function restartProgress() {
+      if (!progressFill) return;
+      progressFill.classList.remove("is-animating");
+      void progressFill.offsetWidth;
+      progressFill.classList.add("is-animating");
+    }
+
+    function settle(committedIndex: number | null) {
+      if (committedIndex !== null) {
+        current = committedIndex;
+        setCopy(current);
+        restartProgress();
+      }
+      parkNeighbors();
+      animating = false;
+    }
+
+    // Anima desde la posición ACTUAL de cada capa (útil tanto para el
+    // avance automático como para resolver un drag a mitad de camino).
+    function animateTo(candidateIndex: number, forward: boolean, commit: boolean) {
+      animating = true;
+      const candidateEl = visuals[candidateIndex];
+      const currentEl = visuals[current];
+
+      candidateEl.style.zIndex = "2";
+      currentEl.style.zIndex = "1";
+
+      // Forzar reflow antes de aplicar la transición real: durante el
+      // drag cada pointermove deja transition:none, así que sin este
+      // reflow el navegador puede coalescer el cambio de transition +
+      // transform en el mismo tick y nunca disparar la animación (ni,
+      // por lo tanto, transitionend) al soltar el arrastre.
+      void candidateEl.offsetWidth;
+      void currentEl.offsetWidth;
+
+      candidateEl.style.transition = `transform ${FAST_MS}ms ${INCOMING_EASE}`;
+      currentEl.style.transition = `transform ${SLOW_MS}ms ease-in-out`;
+
+      if (commit) {
+        candidateEl.style.transform = "translateX(0%)";
+        currentEl.style.transform = `translateX(${forward ? -OUTGOING_DISTANCE : OUTGOING_DISTANCE}%)`;
+      } else {
+        candidateEl.style.transform = `translateX(${forward ? 100 : -100}%)`;
+        currentEl.style.transform = "translateX(0%)";
+      }
+
+      // setTimeout en vez de transitionend: más predecible, no depende de
+      // que el navegador detecte un cambio "antes/después" válido en la
+      // transición (lo que puede fallar tras un drag, ver arriba).
+      window.setTimeout(() => settle(commit ? candidateIndex : null), SLOW_MS);
+    }
+
+    function next() {
+      if (animating) return;
+      animateTo(nextIndex(current), true, true);
+    }
+    function prev() {
+      if (animating) return;
+      animateTo(prevIndex(current), false, true);
+    }
+
+    progressFill?.addEventListener("animationend", next);
+
+    function setPaused(paused: boolean) {
+      progressFill?.classList.toggle("is-paused", paused);
+    }
+
+    root.addEventListener("mouseenter", () => setPaused(true));
+    root.addEventListener("mouseleave", () => {
+      endDrag();
+      setPaused(false);
+    });
+
+    // --- Drag / touchslide (Pointer Events unifica mouse y touch) ---
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let dragDelta = 0;
+    let pointerType = "mouse";
+    let dragForward = true;
+    let dragCandidate = -1;
+
+    function onPointerDown(e: PointerEvent) {
+      if (animating) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      dragDelta = 0;
+      pointerType = e.pointerType || "mouse";
+      setPaused(true);
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      if (!dragging) return;
+      dragDelta = e.clientX - startX;
+      // Umbral en px antes de considerar que es un drag y no un click con
+      // ligero temblor de mano — evita falsos positivos que dejaban el
+      // z-index/transform de las capas a medio animar tras un simple click.
+      if (Math.abs(dragDelta) > 8) moved = true;
+      if (!moved) return;
+
+      const width = root.clientWidth || 1;
+      const dragPercent = (dragDelta / width) * 100;
+      const forward = dragDelta < 0;
+      const candidate = forward ? nextIndex(current) : prevIndex(current);
+      const other = forward ? prevIndex(current) : nextIndex(current);
+
+      dragForward = forward;
+      dragCandidate = candidate;
+
+      const candidateEl = visuals[candidate];
+      const currentEl = visuals[current];
+      const otherEl = visuals[other];
+
+      candidateEl.style.transition = "none";
+      candidateEl.style.zIndex = "2";
+      candidateEl.style.transform = `translateX(${(forward ? 100 : -100) + dragPercent}%)`;
+
+      currentEl.style.transition = "none";
+      currentEl.style.zIndex = "1";
+      currentEl.style.transform = `translateX(${dragPercent * (OUTGOING_DISTANCE / 100)}%)`;
+
+      if (otherEl !== currentEl) {
+        otherEl.style.transition = "none";
+        otherEl.style.zIndex = "0";
+        otherEl.style.transform = `translateX(${forward ? -100 : 100}%)`;
+      }
+    }
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+
+      if (moved && dragCandidate !== -1) {
+        const width = root.clientWidth || 1;
+        const threshold = width * 0.15;
+        animateTo(dragCandidate, dragForward, Math.abs(dragDelta) > threshold);
+      }
+      dragCandidate = -1;
+
+      if (pointerType !== "mouse") setPaused(false);
+    }
+
+    root.addEventListener("pointerdown", onPointerDown);
+    root.addEventListener("pointermove", onPointerMove);
+    root.addEventListener("pointerup", endDrag);
+    root.addEventListener("pointercancel", endDrag);
+
+    // Evita que un drag termine disparando el click de un CTA debajo del cursor.
+    root.addEventListener(
+      "click",
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+        }
+      },
+      true
+    );
+
+    parkNeighbors();
+    setCopy(current);
+    restartProgress();
+  }
+
+  initHeroCarousel();
+</script>

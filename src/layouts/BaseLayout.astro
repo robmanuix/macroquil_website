@@ -1,6 +1,7 @@
 ---
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
+import BackgroundBlobs from "../components/layout/BackgroundBlobs.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -20,7 +21,8 @@ const { title, description = "Distribuidor mayorista de seguridad electrónica e
     <meta name="description" content={description} />
     <title>{title} | Macroquil</title>
   </head>
-  <body class="flex min-h-screen flex-col bg-white">
+  <body class="flex min-h-screen flex-col bg-neutral-50">
+    <BackgroundBlobs />
     <Header />
     <main class="flex-1">
       <slot />

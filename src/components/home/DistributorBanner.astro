@@ -1,23 +1,70 @@
 ---
 ---
 
-<section class="w-full px-12">
+{
+  /*
+    Reveal en viewport (IntersectionObserver, no scroll-scrubbing): la
+    tarjeta pasa de ancho completo al ancho normal del sitio con las
+    esquinas redondeándose, y el copy aparece con fade-down mientras el
+    fondo se desenfoca — todo en un único tramo de transición CSS, sin pin
+    a pantalla completa. Alto automático según el copy; el efecto revierte
+    a su estado inicial al salir del viewport (p.ej. scroll hacia arriba).
+  */
+}
+<section class="relative w-full" data-distributor>
   <div
-    class="relative flex h-[480px] w-full items-center justify-center overflow-hidden rounded-2xl bg-cover bg-center"
-    style="background-image: linear-gradient(rgba(51,58,62,0.35), rgba(51,58,62,0.35)), url(/assets/home/distribuidor-bg.png)"
+    class="relative mx-auto flex items-center justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20 lg:px-12 lg:py-24"
+    data-distributor-card
   >
-    <div class="flex w-[726px] max-w-[85%] flex-col items-center gap-6 text-center">
-      <img src="/assets/icons/icon-partnership.svg" alt="" class="size-16 rotate-45" />
-      <p class="text-[48px] leading-[1.2] text-white">
-        Conviértete en Distribuidor con <span class="italic">Macroquil</span>
+    <img
+      src="/assets/home/distribuidor-bg.png"
+      alt=""
+      class="pointer-events-none absolute inset-0 size-full object-cover"
+      data-distributor-bg
+    />
+    <div class="pointer-events-none absolute inset-0 bg-secondary-900/35" />
+
+    <div
+      class="relative flex w-[726px] max-w-[85%] flex-col items-center gap-6 text-center"
+      data-distributor-copy
+    >
+      <img src="/assets/icons/icon-partnership.svg" alt="" class="size-12 rotate-45 sm:size-14 lg:size-20" />
+      <p class="text-3xl leading-[1.2] text-white sm:text-4xl lg:text-[48px]">
+        Conviértete en Distribuidor
+        <br />
+        con <span class="italic">Macroquil</span>
       </p>
       <a
         href="/contactenos"
-        class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-4 text-base font-medium text-neutral-50"
+        class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-3 text-base font-medium text-neutral-50"
       >
         Ser Distribución
-        <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-5" />
+        <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" />
       </a>
     </div>
   </div>
 </section>
+
+<script>
+  function initDistributorReveal() {
+    const card = document.querySelector<HTMLElement>("[data-distributor-card]");
+    if (!card) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      card.classList.add("is-revealed");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          card.classList.toggle("is-revealed", entry.isIntersecting);
+        });
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(card);
+  }
+
+  initDistributorReveal();
+</script>

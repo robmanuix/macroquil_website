@@ -16,7 +16,7 @@
   --color-primary-300: #edadae; /* confirmado */
   --color-primary-400: #dd6163; /* interpolado */
   --color-primary-500: #cc1517; /* confirmado */
-  --color-primary-600: #ad1214; /* interpolado */
+  --color-primary-600: #a31112; /* confirmado */
   --color-primary-700: #8f0f11; /* interpolado */
   --color-primary-800: #710c0d; /* interpolado */
   --color-primary-900: #530809; /* interpolado */
@@ -27,7 +27,7 @@
   --color-secondary-300: #b8babb; /* confirmado */
   --color-secondary-400: #898d8f; /* confirmado */
   --color-secondary-500: #333a3e; /* confirmado */
-  --color-secondary-600: #2b3134; /* interpolado */
+  --color-secondary-600: #292e32; /* confirmado */
   --color-secondary-700: #23282a; /* interpolado */
   --color-secondary-800: #1a1e20; /* interpolado */
   --color-secondary-900: #121415; /* interpolado */
@@ -70,5 +70,477 @@
   body {
     font-family: var(--font-sans);
     color: var(--color-secondary-500);
+  }
+}
+
+/*
+ * Carrusel vertical del top-header: cada mensaje ocupa el primer tramo
+ * (1/n) de la duración total, con fade-in-up de entrada y fade-out-up de
+ * salida. Ver TopHeader.astro — animation-duration/-delay se calculan por
+ * mensaje y se pasan inline; aquí solo vive la forma del movimiento.
+ */
+@keyframes top-header-rotate {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  4% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  21% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.top-header-message {
+  animation-name: top-header-rotate;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-header-message {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+  .top-header-message:first-child {
+    opacity: 1;
+  }
+}
+
+/*
+ * input[type="search"] trae su propia X nativa (WebKit/Blink) que
+ * duplicaba la nuestra — la ocultamos para quedarnos solo con el botón
+ * lupa/limpiar custom de abajo.
+ */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/*
+ * Botón lupa/limpiar del buscador (MainHeader.astro): los dos íconos están
+ * apilados y se cruzan en fade + scale + rotate; qué ícono se ve depende
+ * de si el input tiene texto (clase .has-value, ver script).
+ */
+.search-icon-btn .search-icon,
+.search-icon-btn .clear-icon {
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.search-icon-btn .search-icon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.search-icon-btn .clear-icon {
+  opacity: 0;
+  transform: scale(0.5) rotate(-45deg);
+}
+
+.search-icon-btn.has-value .search-icon {
+  opacity: 0;
+  transform: scale(0.5) rotate(45deg);
+}
+
+.search-icon-btn.has-value .clear-icon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/*
+ * Carrusel horizontal de marcas (BrandCarousel.astro): loop infinito
+ * 100% CSS — el track duplica la lista de logos una vez, y al desplazar
+ * -50% queda exactamente sobre el inicio de la segunda copia (sin salto).
+ * El mask-image desvanece los bordes izquierdo/derecho del contenedor.
+ */
+.brand-marquee-viewport {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 64px,
+    black calc(100% - 64px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 64px,
+    black calc(100% - 64px),
+    transparent
+  );
+}
+
+.brand-marquee-track {
+  animation: brand-marquee 28s linear infinite;
+}
+
+.brand-marquee-viewport:hover .brand-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes brand-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track {
+    animation: none;
+  }
+}
+
+/*
+ * Carruseles arrastrables (SolutionsBlock.astro, Testimonials.astro):
+ * track con drag/touchslide (mismo patrón de Pointer Events que el Hero)
+ * y dots generados por JS, uno por elemento. Clases compartidas entre
+ * ambos carruseles.
+ */
+.solutions-track,
+.testimonials-track {
+  will-change: transform;
+}
+
+.carousel-dot {
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background-color: var(--color-secondary-300);
+  transition: background-color 200ms ease;
+}
+
+.carousel-dot.is-active {
+  background-color: var(--color-secondary-500);
+}
+
+/*
+ * Momento de scroll a pantalla completa (WhyMacroquil.astro): el ancho de
+ * la tarjeta y el fade-down-up del copy están atados 1:1 al scroll (ver
+ * script), con una transición muy corta solo para suavizar entre frames —
+ * no para el ancho, que debe seguir al scroll sin retraso perceptible.
+ */
+[data-why-copy],
+[data-why-value-item] {
+  will-change: opacity, transform;
+  transition:
+    opacity 120ms linear,
+    transform 120ms linear;
+}
+
+[data-why-bg] {
+  will-change: filter;
+  transition: filter 120ms linear;
+}
+
+[data-why-card] {
+  will-change: width, border-radius;
+  transition:
+    width 120ms linear,
+    border-radius 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-why-track] {
+    height: auto !important;
+  }
+  [data-why-sticky] {
+    position: static !important;
+    height: auto !important;
+  }
+  [data-why-card] {
+    width: calc(100% - 96px) !important;
+    border-radius: 16px !important;
+  }
+  [data-why-bg] {
+    filter: none !important;
+  }
+  [data-why-copy],
+  [data-why-value-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * "Aliado Estratégico" (WhyMacroquil.astro) en mobile: el pin a pantalla
+ * completa (100dvh) no le daba suficiente alto al copy ni a los 3 bloques
+ * de valores, y quedaban cortados — igual que el fallback de
+ * reduced-motion. El script ya se desactiva a este mismo breakpoint.
+ */
+@media (max-width: 767px) {
+  [data-why-track] {
+    height: auto !important;
+  }
+  [data-why-sticky] {
+    position: static !important;
+    height: auto !important;
+  }
+  [data-why-card] {
+    width: calc(100% - 32px) !important;
+    border-radius: 16px !important;
+  }
+  [data-why-bg] {
+    filter: blur(6px) !important;
+  }
+  [data-why-copy],
+  [data-why-value-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * "Conviértete en Distribuidor" (DistributorBanner.astro): alto automático
+ * según el copy (no pantalla completa) — reveal disparado por
+ * IntersectionObserver al entrar/salir de viewport (clase .is-revealed
+ * agregada y quitada, sin scroll-scrubbing), así que scrollear hacia
+ * arriba y salir de la sección la regresa a su estado inicial. El ancho de
+ * la tarjeta encoge lo mismo que el padding lateral del sitio en cada
+ * breakpoint (32/48/96px) y las esquinas se redondean; el fondo se
+ * desenfoca casi enseguida, y el copy aparece (o desaparece, al salir de
+ * viewport) con fade-down recién después de un delay de 400ms — el mismo
+ * delay aplica en ambas direcciones, así que también se demora antes de
+ * ocultarse.
+ */
+[data-distributor-card] {
+  width: 100%;
+  border-radius: 0px;
+  transition:
+    width 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-distributor-card].is-revealed {
+  width: calc(100% - 32px);
+  border-radius: 16px;
+}
+
+@media (min-width: 640px) {
+  [data-distributor-card].is-revealed {
+    width: calc(100% - 48px);
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-distributor-card].is-revealed {
+    width: calc(100% - 96px);
+  }
+}
+
+[data-distributor-bg] {
+  filter: blur(0px);
+  transition: filter 700ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+}
+
+[data-distributor-card].is-revealed [data-distributor-bg] {
+  filter: blur(8px);
+}
+
+[data-distributor-copy] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) 400ms,
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 400ms;
+}
+
+[data-distributor-card].is-revealed [data-distributor-copy] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-distributor-card],
+  [data-distributor-bg],
+  [data-distributor-copy] {
+    transition: none !important;
+  }
+}
+
+/*
+ * "Misión, Visión y Valores" (MissionVisionValues.astro): la imagen queda
+ * fija (mismo tamaño/posición que Figma) todo el recorrido — el scroll-pin
+ * (mismo motor que las secciones anteriores) solo orquesta la columna de
+ * texto:
+ *   - imagen: reveal de un solo disparo (clase .is-revealed, no atada
+ *     frame a frame al scroll) al entrar/salir de la sección.
+ *   - solo-item: Misión/Visión/Valores, uno a la vez, con fade-down.
+ *   - final-group: los tres juntos, con fade-in al final del recorrido.
+ */
+[data-mvv-image-mask] {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-mvv-image-mask].is-revealed {
+  clip-path: inset(0 0 0 0);
+}
+
+[data-mvv-image] {
+  transform: translateX(-60px);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-mvv-image-mask].is-revealed [data-mvv-image] {
+  transform: translateX(0);
+}
+
+[data-mvv-solo-item] {
+  will-change: opacity, transform;
+  transition:
+    opacity 120ms linear,
+    transform 120ms linear;
+}
+
+[data-mvv-final-group] {
+  will-change: opacity;
+  transition: opacity 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 767px) {
+  [data-mvv-track] {
+    height: auto !important;
+  }
+  [data-mvv-sticky] {
+    position: static !important;
+    height: auto !important;
+  }
+  [data-mvv-image-mask] {
+    clip-path: inset(0 0 0 0) !important;
+    transition: none !important;
+  }
+  [data-mvv-image] {
+    transform: none !important;
+    transition: none !important;
+  }
+  [data-mvv-text-col] {
+    height: auto !important;
+  }
+  [data-mvv-solo-item] {
+    display: none !important;
+  }
+  [data-mvv-final-group] {
+    position: static !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}
+
+/*
+ * Blobs decorativos de fondo (BackgroundBlobs.astro) — fijos al viewport,
+ * con un translateY proporcional al scroll (distinto ritmo cada uno) para
+ * el efecto parallax. Ver el script del componente.
+ */
+.bg-blob {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-blob {
+    transform: none !important;
+  }
+}
+
+/*
+ * Blob decorativo del footer (Footer.astro): centrado horizontalmente y
+ * apoyado sobre el borde superior del panel (reposo: translate(-50%,-50%)).
+ * "Sube" (offset vertical extra hacia 0) a medida que el footer entra en
+ * pantalla, y baja de vuelta al alejarse — sigue 1:1 la posición de scroll,
+ * así que revertir el scroll revierte la animación sin estado propio.
+ */
+.footer-blob {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-blob {
+    transform: translate(-50%, 50%) !important;
+  }
+}
+
+/*
+ * Carrusel del Hero (HeroSlider.astro) — controlado por JS (no CSS
+ * delay/loop): soporta drag/touch y pausa en hover.
+ *
+ * - hero-visual: cada fondo se posiciona con translateX inline (JS) para
+ *   lograr el efecto parallax con "sobremontado" — el entrante se anima
+ *   rápido y por encima (z-index alto), el saliente lento y por debajo,
+ *   solo recorriendo una fracción de la distancia antes de quedar cubierto.
+ * - hero-copy: el texto de cada slide entra con fade + desplazamiento
+ *   desde la derecha (fade-left) al activarse (.is-active) — independiente
+ *   del movimiento del fondo.
+ * - hero-progress-fill: barra roja que crece mientras el slide activo
+ *   está en pantalla (fiel al elemento de Figma); se pausa con
+ *   animation-play-state en hover/drag y dispara el siguiente slide al
+ *   completarse (animationend, ver script).
+ */
+.hero-visual {
+  will-change: transform;
+}
+
+.hero-copy {
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+.hero-copy.is-active {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@keyframes hero-progress-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.hero-progress-fill.is-animating {
+  animation-name: hero-progress-fill;
+  animation-duration: var(--hero-duration, 6s);
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.hero-progress-fill.is-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual {
+    transition: none !important;
+  }
+  .hero-copy {
+    transition: none;
+  }
+  .hero-progress-fill.is-animating {
+    animation: none;
+    width: 0%;
   }
 }

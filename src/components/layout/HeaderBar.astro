@@ -1,0 +1,18 @@
+---
+import TopHeader from "./TopHeader.astro";
+import MainHeader from "./MainHeader.astro";
+import BottomHeader from "./BottomHeader.astro";
+
+interface Props {
+  /** El clon que baja al hacer scroll no incluye la barra de anuncios. */
+  includeTopHeader?: boolean;
+  /** El clon usa un fondo distinto para el buscador de MainHeader. */
+  searchBg?: "white" | "neutral";
+}
+
+const { includeTopHeader = true, searchBg = "white" } = Astro.props;
+---
+
+{includeTopHeader && <TopHeader />}
+<MainHeader searchBg={searchBg} />
+<BottomHeader />

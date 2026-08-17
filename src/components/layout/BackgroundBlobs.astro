@@ -1,0 +1,50 @@
+---
+---
+
+{
+  /* Decoración ambiental fija (fiel a los círculos difuminados del fondo
+     en Figma): una a la izquierda, otra a la derecha. position:fixed las
+     mantiene ancladas al viewport, y el script agrega un desplazamiento
+     proporcional al scroll (hacia arriba al bajar, hacia abajo al subir),
+     a distinto ritmo cada una, para el efecto parallax. */
+}
+<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+  <div
+    class="bg-blob absolute -left-24 bottom-[8%] size-[200px] rounded-full bg-primary-300/60 blur-[110px] sm:-left-64 sm:size-[440px]"
+    data-bg-blob
+    data-rate="0.15"
+  />
+  <div
+    class="bg-blob absolute -right-20 top-[8%] size-[180px] rounded-full bg-primary-300/50 blur-[110px] sm:-right-56 sm:size-[400px]"
+    data-bg-blob
+    data-rate="0.12"
+  />
+</div>
+
+<script>
+  function initParallaxBlobs() {
+    const blobs = Array.from(document.querySelectorAll<HTMLElement>("[data-bg-blob]"));
+    if (blobs.length === 0) return;
+
+    let ticking = false;
+    function update() {
+      const y = window.scrollY;
+      blobs.forEach((blob) => {
+        const rate = Number(blob.dataset.rate || "0");
+        // Negativo: al bajar el scroll (y crece) el blob sube en pantalla.
+        blob.style.transform = `translateY(${-y * rate}px)`;
+      });
+      ticking = false;
+    }
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  initParallaxBlobs();
+</script>

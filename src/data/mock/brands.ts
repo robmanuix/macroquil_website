@@ -1,12 +1,18 @@
 import type { Brand } from "../../types";
 
-// Logos apuntan a un placeholder genérico hasta que se descarguen los
-// assets reales de cada marca desde Figma (ver skill figma-design-to-code).
-const PLACEHOLDER_LOGO = "/assets/placeholder-logo.svg";
-
+// Logos reales exportados de Figma (nodeId 2154:517, sección "Garantía de
+// marcas expertas"). Cada uno conserva su proporción natural — el
+// carrusel los muestra a una altura fija con ancho automático.
 export const brands: Brand[] = [
-  { id: "hikvision", slug: "hikvision", name: "Hikvision", logo: PLACEHOLDER_LOGO },
-  { id: "imou", slug: "imou", name: "Imou", logo: PLACEHOLDER_LOGO },
-  { id: "honeywell", slug: "honeywell", name: "Honeywell", logo: PLACEHOLDER_LOGO },
-  { id: "dahua", slug: "dahua", name: "Dahua", logo: PLACEHOLDER_LOGO },
+  { id: "beaucoup", slug: "beaucoup", name: "Beaucoup", logo: "/assets/logos/brand-beaucoup.png" },
+  { id: "hikvision", slug: "hikvision", name: "Hikvision", logo: "/assets/logos/brand-hikvision.svg" },
+  { id: "dexson", slug: "dexson", name: "Dexson (Schneider Electric)", logo: "/assets/logos/brand-dexson.png" },
+  { id: "ezviz", slug: "ezviz", name: "Ezviz", logo: "/assets/logos/brand-ezviz.png" },
+  { id: "honeywell", slug: "honeywell", name: "Honeywell", logo: "/assets/logos/brand-honeywell.png" },
+  {
+    id: "western-digital",
+    slug: "western-digital",
+    name: "Western Digital",
+    logo: "/assets/logos/brand-western-digital.png",
+  },
 ];

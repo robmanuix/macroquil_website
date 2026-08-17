@@ -1,13 +1,11 @@
 ---
-import TopHeader from "./TopHeader.astro";
-import MainHeader from "./MainHeader.astro";
-import BottomHeader from "./BottomHeader.astro";
+import HeaderBar from "./HeaderBar.astro";
+import HeaderScrollClone from "./HeaderScrollClone.astro";
 import NavSidebar from "./NavSidebar.astro";
 ---
 
-<header class="sticky top-0 z-50 flex w-full flex-col bg-white shadow-sm">
-  <TopHeader />
-  <MainHeader />
-  <BottomHeader />
+<header data-site-header class="relative z-40 flex w-full flex-col">
+  <HeaderBar />
 </header>
+<HeaderScrollClone />
 <NavSidebar />

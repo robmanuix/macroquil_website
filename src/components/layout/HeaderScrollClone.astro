@@ -1,0 +1,46 @@
+---
+import HeaderBar from "./HeaderBar.astro";
+---
+
+<header
+  data-header-clone
+  class="fixed inset-x-0 top-0 z-50 flex w-full -translate-y-full flex-col bg-white opacity-0 transition-all duration-300 ease-out"
+  aria-hidden="true"
+>
+  <HeaderBar includeTopHeader={false} searchBg="neutral" />
+</header>
+
+<script>
+  function initHeaderClone() {
+    const original = document.querySelector<HTMLElement>("[data-site-header]");
+    const clone = document.querySelector<HTMLElement>("[data-header-clone]");
+    if (!original || !clone) return;
+
+    const setVisible = (visible: boolean) => {
+      clone.classList.toggle("-translate-y-full", !visible);
+      clone.classList.toggle("opacity-0", !visible);
+      clone.classList.toggle("translate-y-0", visible);
+      clone.classList.toggle("opacity-100", visible);
+      clone.setAttribute("aria-hidden", String(!visible));
+    };
+
+    // Secciones con su propio momento de scroll a pantalla completa
+    // (p.ej. "Aliado Estratégico" o "Conviértete en Distribuidor") piden
+    // que el clon se oculte mientras están activas, para no romper el
+    // efecto. Al salir, vuelve a evaluarse el scroll normal — reaparece
+    // con su misma transición.
+    let forceHidden = false;
+
+    const onScroll = () => setVisible(!forceHidden && window.scrollY > original.offsetHeight);
+
+    window.addEventListener("fullbleed-section-active", ((e: CustomEvent<{ active: boolean }>) => {
+      forceHidden = e.detail.active;
+      onScroll();
+    }) as EventListener);
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  initHeaderClone();
+</script>

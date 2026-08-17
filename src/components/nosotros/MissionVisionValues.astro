@@ -1,37 +1,181 @@
 ---
 import { missionVision, values } from "../../data/mock/mission-vision";
+
+const philosophyBlocks = [
+  ...missionVision.map((b) => ({ ...b, isValues: false as const })),
+  { icon: "/assets/icons/icon-mood-wink.svg", title: "Valores", paragraphs: [] as string[], isValues: true as const },
+];
 ---
 
-<section class="flex w-full flex-col items-center gap-8 px-12 py-20 md:flex-row md:items-start">
-  <div class="w-full md:max-w-[600px]">
-    <img
-      src="/assets/nosotros/mision-vision-photo.png"
-      alt=""
-      class="h-[350px] w-full rounded-2xl object-cover"
-    />
-  </div>
-
-  <div class="flex w-full flex-col gap-10 text-secondary-500">
-    {
-      missionVision.map((block) => (
-        <div class="flex flex-col gap-2.5">
-          <img src={block.icon} alt="" class="size-[42px]" />
-          <p class="text-5xl font-bold leading-[1.2]">{block.title}</p>
-          {block.paragraphs.map((p) => (
-            <p class="text-base">{p}</p>
-          ))}
+{
+  /*
+    Layout de dos columnas fiel a Figma (imagen 600px izquierda, columna de
+    texto derecha) — la imagen NO cambia de tamaño ni posición, se mantiene
+    fija todo el recorrido. La sección se fija a pantalla completa (mismo
+    motor que WhyMacroquil/DistributorBanner) solo para poder ir revelando,
+    scroll a scroll, el contenido de la columna de texto:
+      1) Al entrar en pantalla, la imagen se revela una sola vez con
+         slide + máscara (transición CSS de duración fija, no atada frame a
+         frame al scroll — "aparece de inmediato").
+      2) Misión aparece (fade-down), alineada a la izquierda y centrada
+         verticalmente en la columna.
+      3) Con más scroll, Visión reemplaza a Misión.
+      4) Con más scroll, Valores reemplaza a Visión.
+      5) Con el último tramo de scroll, los tres bloques aparecen juntos
+         (fade-in), ya distribuidos como en el diseño final de Figma.
+    Deshabilitado en mobile y si el usuario prefiere menos movimiento (ver
+    global.css): se muestra directamente la imagen y los tres bloques juntos.
+  */
+}
+<section class="relative w-full" style="height: 380vh;" data-mvv-track>
+  <div class="sticky top-0 h-screen w-full" data-mvv-sticky>
+    <div
+      class="mx-auto flex h-full w-full flex-col items-center gap-8 px-4 py-16 sm:px-6 sm:py-20 md:flex-row md:gap-12 lg:px-12 lg:py-24"
+      data-mvv-card
+    >
+      <div class="w-full shrink-0 md:max-w-[600px]">
+        <div class="overflow-hidden rounded-2xl" data-mvv-image-mask>
+          <img
+            src="/assets/nosotros/mision-vision-photo.png"
+            alt=""
+            class="h-[350px] w-full object-cover"
+            data-mvv-image
+          />
         </div>
-      ))
-    }
+      </div>
 
-    <div class="flex flex-col gap-2.5">
-      <img src="/assets/icons/icon-mood-wink.svg" alt="" class="size-[42px]" />
-      <p class="text-5xl font-bold leading-[1.2]">Valores</p>
-      <ul class="grid grid-cols-2 gap-x-8 gap-y-2 text-base">
-        {values.map((v) => (
-          <li class="list-disc marker:text-primary-500 ms-6">{v}</li>
-        ))}
-      </ul>
+      <div class="relative h-[420px] w-full sm:h-[460px] md:h-full md:max-w-[660px]" data-mvv-text-col>
+        {
+          philosophyBlocks.map((block) => (
+            <div
+              class="absolute inset-0 flex flex-col items-start justify-center gap-2.5 text-secondary-500"
+              data-mvv-solo-item
+            >
+              <span class="flex size-[42px] shrink-0 items-center justify-center">
+                <img src={block.icon} alt="" class="max-h-full max-w-full" />
+              </span>
+              <p class="text-4xl font-bold leading-[1.2] sm:text-5xl">{block.title}</p>
+              {block.isValues ? (
+                <ul class="grid grid-cols-2 gap-x-8 gap-y-2 text-base">
+                  {values.map((v) => (
+                    <li class="list-disc marker:text-primary-500 ms-6">{v}</li>
+                  ))}
+                </ul>
+              ) : (
+                block.paragraphs.map((p) => <p class="text-base">{p}</p>)
+              )}
+            </div>
+          ))
+        }
+
+        <div class="absolute inset-0 flex flex-col justify-between gap-8" data-mvv-final-group>
+          {
+            philosophyBlocks.map((block) => (
+              <div class="flex flex-col gap-2.5 text-secondary-500">
+                <span class="flex size-[42px] shrink-0 items-center justify-center">
+                  <img src={block.icon} alt="" class="max-h-full max-w-full" />
+                </span>
+                <p class="text-4xl font-bold leading-[1.2] sm:text-5xl">{block.title}</p>
+                {block.isValues ? (
+                  <ul class="grid grid-cols-2 gap-x-8 gap-y-2 text-base">
+                    {values.map((v) => (
+                      <li class="list-disc marker:text-primary-500 ms-6">{v}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  block.paragraphs.map((p) => <p class="text-base">{p}</p>)
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  function initMissionVisionScrollFx() {
+    const track = document.querySelector<HTMLElement>("[data-mvv-track]");
+    const sticky = document.querySelector<HTMLElement>("[data-mvv-sticky]");
+    const imageMask = document.querySelector<HTMLElement>("[data-mvv-image-mask]");
+    const soloItems = Array.from(document.querySelectorAll<HTMLElement>("[data-mvv-solo-item]"));
+    const finalGroup = document.querySelector<HTMLElement>("[data-mvv-final-group]");
+    if (!track || !sticky || !imageMask || soloItems.length === 0 || !finalGroup) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // En mobile esta sección no se fija a pantalla completa (ver global.css) —
+    // mismo tratamiento que "Aliado Estratégico" y "Conviértete en Distribuidor".
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+
+    const REVEAL_OFFSET = 32; // px del fade-down de cada bloque
+
+    // Ventanas de progreso [entra-inicio, entra-fin, sale-inicio, sale-fin]
+    // para Misión → Visión → Valores: cada una reemplaza a la anterior con
+    // una superposición corta para que el cruce se sienta como crossfade.
+    const SOLO_WINDOWS = [
+      { inStart: 0.06, inEnd: 0.12, outStart: 0.3, outEnd: 0.36 },
+      { inStart: 0.32, inEnd: 0.38, outStart: 0.58, outEnd: 0.64 },
+      { inStart: 0.6, inEnd: 0.66, outStart: 0.86, outEnd: 0.92 },
+    ];
+
+    function clamp01(x: number) {
+      return Math.min(1, Math.max(0, x));
+    }
+    function mapRange(x: number, inMin: number, inMax: number, outMin: number, outMax: number) {
+      const t = clamp01((x - inMin) / (inMax - inMin));
+      return outMin + t * (outMax - outMin);
+    }
+    function trapezoid(x: number, inStart: number, inEnd: number, outStart: number, outEnd: number) {
+      return Math.min(mapRange(x, inStart, inEnd, 0, 1), mapRange(x, outStart, outEnd, 1, 0));
+    }
+    function fadeDown(el: HTMLElement, t: number) {
+      el.style.opacity = String(t);
+      el.style.transform = `translateY(${(1 - t) * -REVEAL_OFFSET}px)`;
+    }
+
+    let ticking = false;
+    let wasActive = false;
+
+    function update() {
+      ticking = false;
+      const trackRect = track!.getBoundingClientRect();
+      const scrollable = track!.offsetHeight - sticky!.offsetHeight;
+      const progress = scrollable > 0 ? clamp01(-trackRect.top / scrollable) : 1;
+
+      // Al entrar/salir de la sección: dispara el reveal de la imagen (una
+      // sola transición CSS, no atada al progreso) y avisa al clon del
+      // header para que se oculte mientras el momento está activo.
+      const isActive = trackRect.top <= 0 && trackRect.bottom > 0;
+      if (isActive !== wasActive) {
+        wasActive = isActive;
+        imageMask!.classList.toggle("is-revealed", isActive);
+        window.dispatchEvent(new CustomEvent("fullbleed-section-active", { detail: { active: isActive } }));
+      }
+
+      // Misión → Visión → Valores, uno a la vez.
+      soloItems.forEach((el, i) => {
+        const w = SOLO_WINDOWS[i];
+        fadeDown(el, trapezoid(progress, w.inStart, w.inEnd, w.outStart, w.outEnd));
+      });
+
+      // Último tramo: los tres bloques aparecen juntos con fade-in.
+      finalGroup!.style.opacity = String(mapRange(progress, 0.88, 0.98, 0, 1));
+    }
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+
+    soloItems.forEach((el) => fadeDown(el, 0));
+    finalGroup.style.opacity = "0";
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", update);
+  }
+
+  initMissionVisionScrollFx();
+</script>

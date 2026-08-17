@@ -1,45 +1,201 @@
 ---
 import { testimonials } from "../../data/mock/testimonials";
-import StarRating from "../shared/StarRating.astro";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 ---
 
-<section class="flex w-full flex-col items-center gap-16 p-12">
-  <div class="flex flex-col items-center gap-4 text-center text-secondary-500">
-    <h2 class="max-w-[655px] text-[54px] font-bold leading-[1.1]">Nuestros Casos de Éxito</h2>
+<section class="flex w-full flex-col items-center gap-16 py-12">
+  <div class="flex flex-col items-center gap-4 px-4 text-center text-secondary-500 sm:px-6 lg:px-12">
+    <h2 class="max-w-[655px] text-3xl font-bold leading-[1.15] sm:text-4xl lg:text-[54px] lg:leading-[1.1]">Nuestros Casos de Éxito</h2>
     <p class="max-w-[814px] text-base">
       Descubre cómo hemos ayudado a empresas e instituciones a transformar su seguridad con
       soluciones a medida y resultados comprobados.
     </p>
   </div>
 
-  <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-    {
-      testimonials.map((t) => (
-        <div class="flex h-[340px] flex-col justify-between rounded-2xl bg-neutral-50 p-6">
-          <div class="flex flex-col gap-3">
-            <p class="text-2xl font-semibold text-secondary-500">{t.title}</p>
-            <p class="text-sm text-secondary-400">{t.quote}</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="flex size-[58px] items-center justify-center rounded-full bg-secondary-200 text-sm font-semibold text-secondary-600">
-              {initials(t.author)}
+  <div class="w-full">
+    <div class="testimonials-carousel touch-pan-y select-none overflow-hidden px-4 sm:px-6 lg:px-12" data-testimonials-carousel>
+      <div class="testimonials-track flex gap-6" data-testimonials-track>
+        {
+          testimonials.map((t) => (
+            <div
+              class="relative flex h-[340px] w-[min(420px,85vw)] shrink-0 flex-col justify-between overflow-hidden rounded-2xl bg-white p-6 pr-[90px]"
+              data-testimonials-item
+            >
+              <img
+                src="/assets/icons/icon-google.svg"
+                alt="Reseña de Google"
+                class="pointer-events-none absolute right-[22px] top-6 size-8"
+              />
+              <div class="flex flex-col gap-2.5">
+                <p class="text-xl font-semibold text-secondary-500">{t.title}</p>
+                <p class="text-base text-secondary-400">{t.quote}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <img
+                  src={t.avatar}
+                  alt=""
+                  class="size-[58px] shrink-0 rounded-full object-cover"
+                  draggable={false}
+                />
+                <div class="flex flex-col gap-1">
+                  <p class="text-sm text-secondary-500">{t.author}</p>
+                  <div class="flex items-center gap-1.5">
+                    {Array.from({ length: 4 }).map(() => (
+                      <img src="/assets/icons/icon-star.svg" alt="" class="size-[18px]" draggable={false} />
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="flex flex-col gap-1">
-              <p class="text-sm text-secondary-500">{t.author}</p>
-              <StarRating />
-            </div>
-          </div>
-        </div>
-      ))
-    }
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-6 flex items-center justify-center gap-3" data-testimonials-dots></div>
   </div>
 </section>
+
+<script>
+  function initTestimonialsCarousel() {
+    const root = document.querySelector<HTMLElement>("[data-testimonials-carousel]");
+    const track = document.querySelector<HTMLElement>("[data-testimonials-track]");
+    const originalItems = Array.from(document.querySelectorAll<HTMLElement>("[data-testimonials-item]"));
+    const dotsContainer = document.querySelector<HTMLElement>("[data-testimonials-dots]");
+    if (!root || !track || !dotsContainer || originalItems.length === 0) return;
+
+    const N = originalItems.length;
+    const SETTLE_MS = 420; // > que la transición (400ms), para recentrar ya asentado
+
+    // Loop infinito: clonamos el set completo antes y después de los
+    // originales — [clones][originales][clones] — así al arrastrar más
+    // allá del último (o antes del primero) aparece un clon idéntico, y
+    // apenas termina la transición reubicamos el índice de vuelta a la
+    // "zona segura" del medio sin animación (salto invisible).
+    const firstOriginal = originalItems[0];
+    originalItems.forEach((item) => {
+      const clone = item.cloneNode(true) as HTMLElement;
+      clone.setAttribute("aria-hidden", "true");
+      track!.insertBefore(clone, firstOriginal);
+    });
+    originalItems.forEach((item) => {
+      const clone = item.cloneNode(true) as HTMLElement;
+      clone.setAttribute("aria-hidden", "true");
+      track!.appendChild(clone);
+    });
+
+    const allItems = Array.from(track.querySelectorAll<HTMLElement>("[data-testimonials-item]"));
+
+    let extIndex = N; // apunta al primer item real
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+    let dragDelta = 0;
+    let baseTranslate = 0;
+
+    function maxTranslate() {
+      return Math.max(0, track!.scrollWidth - root!.clientWidth);
+    }
+
+    function targetTranslate(i: number) {
+      return Math.min(allItems[i].offsetLeft, maxTranslate());
+    }
+
+    function applyTranslate(px: number, animate: boolean) {
+      track!.style.transition = animate ? "transform 400ms ease" : "none";
+      track!.style.transform = `translateX(-${px}px)`;
+    }
+
+    function logicalIndex() {
+      return ((extIndex - N) % N + N) % N;
+    }
+
+    function updateDots() {
+      const li = logicalIndex();
+      Array.from(dotsContainer!.children).forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === li);
+      });
+    }
+
+    function recenter() {
+      if (extIndex >= 2 * N) {
+        extIndex -= N;
+        applyTranslate(targetTranslate(extIndex), false);
+      } else if (extIndex < N) {
+        extIndex += N;
+        applyTranslate(targetTranslate(extIndex), false);
+      }
+    }
+
+    function goTo(i: number, animate = true) {
+      extIndex = i;
+      applyTranslate(targetTranslate(extIndex), animate);
+      updateDots();
+      if (animate) window.setTimeout(recenter, SETTLE_MS);
+      else recenter();
+    }
+
+    const next = () => goTo(extIndex + 1);
+    const prev = () => goTo(extIndex - 1);
+
+    originalItems.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "carousel-dot";
+      dot.setAttribute("aria-label", `Ir al testimonio ${i + 1}`);
+      dot.addEventListener("click", () => goTo(N + i));
+      dotsContainer!.appendChild(dot);
+    });
+
+    function onPointerDown(e: PointerEvent) {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      baseTranslate = targetTranslate(extIndex);
+      applyTranslate(baseTranslate, false);
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      if (!dragging) return;
+      dragDelta = e.clientX - startX;
+      // Umbral en px antes de considerar drag (no un click con temblor).
+      if (Math.abs(dragDelta) > 8) moved = true;
+      const livePx = Math.min(Math.max(baseTranslate - dragDelta, 0), maxTranslate());
+      applyTranslate(livePx, false);
+    }
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        const THRESHOLD = 40;
+        if (dragDelta < -THRESHOLD) next();
+        else if (dragDelta > THRESHOLD) prev();
+        else goTo(extIndex);
+      }
+    }
+
+    root.addEventListener("pointerdown", onPointerDown);
+    root.addEventListener("pointermove", onPointerMove);
+    root.addEventListener("pointerup", endDrag);
+    root.addEventListener("pointerleave", endDrag);
+    root.addEventListener("pointercancel", endDrag);
+
+    root.addEventListener(
+      "click",
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+        }
+      },
+      true
+    );
+
+    window.addEventListener("resize", () => goTo(extIndex, false));
+
+    goTo(N, false);
+  }
+
+  initTestimonialsCarousel();
+</script>

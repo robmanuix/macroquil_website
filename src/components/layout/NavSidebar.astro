@@ -1,5 +1,7 @@
 ---
-const menuItems = ["Nosotros", "Categorias", "Informativos", "Contacto"];
+import { getMainNav } from "../../lib/repository";
+
+const menuItems = getMainNav();
 const footerLinks = ["Zona de Clientes", "Políticas de Ventas", "Términos y Condiciones"];
 const year = new Date().getFullYear();
 ---
@@ -13,15 +15,20 @@ const year = new Date().getFullYear();
 
 <aside
   id="nav-sidebar"
-  class="fixed inset-y-0 right-0 z-[70] flex w-[400px] max-w-[85vw] translate-x-full flex-col justify-between bg-secondary-100 transition-transform duration-300 lg:hidden"
+  class="fixed inset-y-0 right-0 z-[70] flex w-[400px] max-w-[85vw] translate-x-full flex-col justify-between overflow-y-auto bg-secondary-100 transition-transform duration-300 lg:hidden"
   data-nav-sidebar
   aria-hidden="true"
 >
   <div>
     <div class="flex items-start justify-between p-6 py-10">
       <img src="/assets/logos/logo-macroquil-isologo.svg" alt="Macroquil" class="h-[55px] w-[82px]" />
-      <button type="button" aria-label="Cerrar menú" data-nav-close class="size-7">
-        <img src="/assets/icons/icon-close.svg" alt="" class="size-full" />
+      <button
+        type="button"
+        aria-label="Cerrar menú"
+        data-nav-close
+        class="flex size-7 shrink-0 items-center justify-center"
+      >
+        <img src="/assets/icons/icon-close.svg" alt="" class="size-[19px]" />
       </button>
     </div>
     <div class="border-b border-secondary-200 p-6">
@@ -29,18 +36,28 @@ const year = new Date().getFullYear();
     </div>
     <nav class="flex flex-col p-6">
       {
-        menuItems.map((item, i) => (
-          <a
-            href="#"
-            class:list={[
-              "flex items-center justify-between py-6 text-base text-secondary-600",
-              i < menuItems.length - 1 && "border-b border-secondary-200",
-            ]}
-          >
-            {item}
-            <img src="/assets/icons/icon-plus.svg" alt="" class="size-[19px]" />
-          </a>
-        ))
+        menuItems.map((item, i) => {
+          const classes = [
+            "flex items-center justify-between py-6 text-base capitalize text-secondary-600",
+            i < menuItems.length - 1 && "border-b border-secondary-200",
+          ];
+          const icon = item.dropdown && (
+            <span class="flex size-[19px] shrink-0 items-center justify-center">
+              <img src="/assets/icons/icon-plus.svg" alt="" class="size-[13px]" />
+            </span>
+          );
+          return item.href ? (
+            <a href={item.href} class:list={classes}>
+              {item.label}
+              {icon}
+            </a>
+          ) : (
+            <div class:list={[...classes, "cursor-default"]}>
+              {item.label}
+              {icon}
+            </div>
+          );
+        })
       }
     </nav>
   </div>
@@ -59,25 +76,29 @@ const year = new Date().getFullYear();
   function initNavSidebar() {
     const sidebar = document.querySelector<HTMLElement>("[data-nav-sidebar]");
     const overlay = document.querySelector<HTMLElement>("[data-nav-overlay]");
-    const openBtn = document.querySelector<HTMLElement>("[data-nav-open]");
+    // El header original y su clon (HeaderScrollClone) renderizan cada uno
+    // su propio botón hamburguesa con el mismo atributo.
+    const openBtns = document.querySelectorAll<HTMLElement>("[data-nav-open]");
     const closeBtn = document.querySelector<HTMLElement>("[data-nav-close]");
-    if (!sidebar || !overlay || !openBtn || !closeBtn) return;
+    if (!sidebar || !overlay || openBtns.length === 0 || !closeBtn) return;
 
     const open = () => {
       overlay.classList.remove("hidden");
       sidebar.classList.remove("translate-x-full");
       sidebar.setAttribute("aria-hidden", "false");
+      document.body.classList.add("overflow-hidden");
     };
     const close = () => {
       overlay.classList.add("hidden");
       sidebar.classList.add("translate-x-full");
       sidebar.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("overflow-hidden");
     };
 
-    openBtn.addEventListener("click", open);
+    openBtns.forEach((btn) => btn.addEventListener("click", open));
     closeBtn.addEventListener("click", close);
     overlay.addEventListener("click", close);
   }
 
-  document.addEventListener("astro:page-load", initNavSidebar);
+  initNavSidebar();
 </script>

@@ -1,45 +1,338 @@
 ---
-import { getAllCategories } from "../../lib/repository";
+import { getAllCategories, getAllBrands } from "../../lib/repository";
+import { ROUTES } from "../../lib/constants";
 
 const categories = getAllCategories();
+
+// Solo las categorías con ícono propio en el diseño Figma (nodeId 2574:2993)
+// aparecen en el árbol desplegado; el resto del catálogo real vive en
+// CategoryGrid (home) y en la navegación principal.
+const treeIcons: Record<string, string> = {
+  cctv: "/assets/icons/icon-cat-cctv.svg",
+  incendio: "/assets/icons/icon-cat-incendios.svg",
+  alarmas: "/assets/icons/icon-cat-alarmas.svg",
+  "control-acceso": "/assets/icons/icon-cat-accesos.svg",
+};
+const treeLabels: Record<string, string> = {
+  cctv: "CCTV",
+  incendio: "Incendios",
+  alarmas: "Alarmas",
+  "control-acceso": "Accesos",
+};
+const treeCategories = categories.filter((cat) => treeIcons[cat.id]);
+
+const brands = getAllBrands();
+
+// Contenido dummy: se reemplaza por datos reales (conteos y filtros de
+// Odoo) en la fase de integración.
+const totalProducts = 120;
+const destacadas = ["Ofertas de la semana", "Recién llegados", "Top ventas"];
+const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
 ---
 
-<aside class="flex w-full max-w-[318px] flex-col gap-2 text-secondary-500">
-  <h2 class="text-2xl font-semibold">Categorias</h2>
+<aside class="flex w-full shrink-0 flex-col gap-3 text-secondary-500 lg:max-w-[318px]">
+  <h2 class="text-2xl font-bold">Categorías</h2>
 
-  <div class="flex flex-col divide-y divide-secondary-100 rounded-2xl border border-secondary-100">
-    <a href="/productos" class="flex items-center justify-between px-3 py-3.5 text-base font-medium">
-      <span>Todas las Categorias</span>
-      <span class="text-sm text-secondary-400">120</span>
-    </a>
-    {
-      categories.map((cat) => (
-        <a
-          href={`/productos?categoria=${cat.slug}`}
-          class="flex items-center gap-2 px-3 py-3 pl-12 text-base text-secondary-400 hover:text-primary-500"
-        >
-          {cat.name}
-        </a>
-      ))
-    }
+  <details class="group rounded-lg" data-accordion open>
+    <summary
+      class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-3 marker:hidden transition-colors duration-200 group-open:bg-secondary-500 [&::-webkit-details-marker]:hidden"
+    >
+      <span class="flex items-center gap-2">
+        <span class="relative flex size-6 shrink-0 items-center justify-center">
+          <img
+            src="/assets/icons/icon-bag.svg"
+            alt=""
+            class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+          />
+          <img
+            src="/assets/icons/icon-bag-light.svg"
+            alt=""
+            class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
+          />
+        </span>
+        <span class="text-base text-secondary-500 transition-colors duration-200 group-open:text-secondary-100">
+          Todas las Categorias
+        </span>
+      </span>
+      <span class="flex items-center gap-2">
+        <span class="rounded-lg bg-primary-500 px-2 py-1 text-sm font-semibold leading-none text-secondary-100">
+          {totalProducts}
+        </span>
+        <span class="relative flex size-6 shrink-0 items-center justify-center">
+          <img
+            src="/assets/icons/icon-angle-down.svg"
+            alt=""
+            class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+          />
+          <img
+            src="/assets/icons/icon-angle-down-light.svg"
+            alt=""
+            class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
+          />
+        </span>
+      </span>
+    </summary>
+
+    <div class="ml-3 flex flex-col gap-4 border-l border-secondary-500 py-4 pl-4" data-accordion-content>
+      {
+        treeCategories.map((cat) => (
+          <a
+            href={`${ROUTES.PRODUCTOS}?categoria=${cat.slug}`}
+            class="relative flex items-center gap-2 text-secondary-500 transition-colors duration-200 hover:text-primary-500 before:absolute before:-left-4 before:top-1/2 before:h-px before:w-4 before:-translate-y-1/2 before:bg-secondary-500"
+          >
+            <span class="flex size-6 shrink-0 items-center justify-center">
+              <img src={treeIcons[cat.id]} alt="" class="max-h-full max-w-full" />
+            </span>
+            <span class="text-base font-semibold uppercase">{treeLabels[cat.id]}</span>
+          </a>
+        ))
+      }
+    </div>
+  </details>
+
+  <div class="flex flex-col gap-1">
+    <details class="group rounded-lg" data-accordion>
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2.5 marker:hidden transition-colors duration-200 group-open:bg-secondary-500 [&::-webkit-details-marker]:hidden"
+      >
+        <span class="flex items-center gap-2">
+          <span class="relative flex size-6 shrink-0 items-center justify-center">
+            <img
+              src="/assets/icons/icon-list.svg"
+              alt=""
+              class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+            />
+            <img
+              src="/assets/icons/icon-list-light.svg"
+              alt=""
+              class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
+            />
+          </span>
+          <span class="text-base text-secondary-500 transition-colors duration-200 group-open:text-secondary-100">
+            Todas las Marcas
+          </span>
+        </span>
+        <span class="relative flex size-6 shrink-0 items-center justify-center">
+          <img
+            src="/assets/icons/icon-angle-down.svg"
+            alt=""
+            class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+          />
+          <img
+            src="/assets/icons/icon-angle-down-light.svg"
+            alt=""
+            class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
+          />
+        </span>
+      </summary>
+      <div class="flex flex-col gap-2 px-3 pb-3 pt-2" data-accordion-content>
+        <div class="relative">
+          <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+            <img src="/assets/icons/icon-search.svg" alt="" class="size-3.5 opacity-50" />
+          </span>
+          <input
+            type="text"
+            placeholder="Filtrar marca"
+            data-brand-filter
+            class="w-full rounded-lg border border-secondary-200 bg-white py-2 pl-9 pr-3 text-sm text-secondary-500 placeholder:text-secondary-400 focus:border-primary-500 focus:outline-none"
+          />
+        </div>
+        <div class="flex flex-col gap-1" data-brand-list>
+          {
+            brands.map((brand) => (
+              <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
+                <input type="checkbox" class="size-4 rounded-sm accent-primary-500" />
+                {brand.name}
+              </label>
+            ))
+          }
+        </div>
+      </div>
+    </details>
+
+    <details class="group rounded-lg" data-accordion>
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2.5 marker:hidden transition-colors duration-200 group-open:bg-secondary-500 [&::-webkit-details-marker]:hidden"
+      >
+        <span class="flex items-center gap-2">
+          <span class="relative flex size-6 shrink-0 items-center justify-center">
+            <img
+              src="/assets/icons/icon-percentage.svg"
+              alt=""
+              class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+            />
+            <img
+              src="/assets/icons/icon-percentage-light.svg"
+              alt=""
+              class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
+            />
+          </span>
+          <span class="text-base text-secondary-500 transition-colors duration-200 group-open:text-secondary-100">
+            Más Destacadas
+          </span>
+        </span>
+        <span class="relative flex size-6 shrink-0 items-center justify-center">
+          <img
+            src="/assets/icons/icon-angle-down.svg"
+            alt=""
+            class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+          />
+          <img
+            src="/assets/icons/icon-angle-down-light.svg"
+            alt=""
+            class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
+          />
+        </span>
+      </summary>
+      <div class="flex flex-col gap-1 px-3 pb-3 pt-2" data-accordion-content>
+        {
+          destacadas.map((label) => (
+            <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
+              <input type="checkbox" class="size-4 rounded-sm accent-primary-500" />
+              {label}
+            </label>
+          ))
+        }
+      </div>
+    </details>
+
+    <details class="group rounded-lg" data-accordion>
+      <summary
+        class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 py-2.5 marker:hidden transition-colors duration-200 group-open:bg-secondary-500 [&::-webkit-details-marker]:hidden"
+      >
+        <span class="flex items-center gap-2">
+          <span class="relative flex size-6 shrink-0 items-center justify-center">
+            <img
+              src="/assets/icons/icon-star-outline.svg"
+              alt=""
+              class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+            />
+            <img
+              src="/assets/icons/icon-star-outline-light.svg"
+              alt=""
+              class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
+            />
+          </span>
+          <span class="text-base text-secondary-500 transition-colors duration-200 group-open:text-secondary-100">
+            Promociones
+          </span>
+        </span>
+        <span class="relative flex size-6 shrink-0 items-center justify-center">
+          <img
+            src="/assets/icons/icon-angle-down.svg"
+            alt=""
+            class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
+          />
+          <img
+            src="/assets/icons/icon-angle-down-light.svg"
+            alt=""
+            class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
+          />
+        </span>
+      </summary>
+      <div class="flex flex-col gap-1 px-3 pb-3 pt-2" data-accordion-content>
+        {
+          promociones.map((label) => (
+            <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
+              <input type="checkbox" class="size-4 rounded-sm accent-primary-500" />
+              {label}
+            </label>
+          ))
+        }
+      </div>
+    </details>
   </div>
 
-  <div class="mt-2 flex flex-col divide-y divide-secondary-100 border-y border-secondary-100">
-    <button type="button" class="flex items-center justify-between px-3 py-2.5 text-base">
-      <span>Todas las Marcas</span>
-      <img src="/assets/icons/icon-angle-down.svg" alt="" class="size-6" />
-    </button>
-    <button type="button" class="flex items-center justify-between px-3 py-2.5 text-base">
-      <span>Más Destacadas</span>
-      <img src="/assets/icons/icon-angle-down.svg" alt="" class="size-6" />
-    </button>
-    <button type="button" class="flex items-center justify-between px-3 py-2.5 text-base">
-      <span>Promociones</span>
-      <img src="/assets/icons/icon-angle-down.svg" alt="" class="size-6" />
-    </button>
-  </div>
-
-  <div class="mt-6 flex h-[405px] w-full items-center justify-center rounded-2xl bg-neutral-50 text-sm text-secondary-400">
-    Espacio publicitario
+  <div class="mt-3 w-full overflow-hidden rounded-2xl">
+    <img
+      src="/assets/productos/ad-banner-dummy.png"
+      alt="Espacio publicitario"
+      class="h-[381px] w-full object-cover"
+    />
   </div>
 </aside>
+
+<script>
+  // Los <details> nativos alternan su contenido de forma instantánea; se
+  // anima el alto con la Web Animations API (mismo enfoque que
+  // web.dev/articles/details-animate) para lograr el efecto de despliegue
+  // suave que pide el diseño, conservando la semántica/accesibilidad nativa.
+  function initAccordions() {
+    const items = Array.from(document.querySelectorAll<HTMLDetailsElement>("[data-accordion]"));
+
+    items.forEach((details) => {
+      const summary = details.querySelector<HTMLElement>(":scope > summary");
+      const content = details.querySelector<HTMLElement>(":scope > [data-accordion-content]");
+      if (!summary || !content) return;
+
+      const DURATION = 260;
+      const EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
+
+      let animation: Animation | null = null;
+      let isClosing = false;
+      let isExpanding = false;
+
+      summary.addEventListener("click", (e) => {
+        e.preventDefault();
+        details.style.overflow = "hidden";
+        if (isClosing || !details.open) {
+          openPanel();
+        } else if (isExpanding || details.open) {
+          closePanel();
+        }
+      });
+
+      function closePanel() {
+        isClosing = true;
+        const startHeight = `${details.offsetHeight}px`;
+        const endHeight = `${summary!.offsetHeight}px`;
+        animation?.cancel();
+        animation = details.animate({ height: [startHeight, endHeight] }, { duration: DURATION, easing: EASING });
+        animation.onfinish = () => onFinish(false);
+        animation.oncancel = () => (isClosing = false);
+      }
+
+      function openPanel() {
+        details.style.height = `${details.offsetHeight}px`;
+        details.open = true;
+        window.requestAnimationFrame(() => expand());
+      }
+
+      function expand() {
+        isExpanding = true;
+        const startHeight = `${details.offsetHeight}px`;
+        const endHeight = `${summary!.offsetHeight + content!.offsetHeight}px`;
+        animation?.cancel();
+        animation = details.animate({ height: [startHeight, endHeight] }, { duration: DURATION, easing: EASING });
+        animation.onfinish = () => onFinish(true);
+        animation.oncancel = () => (isExpanding = false);
+      }
+
+      function onFinish(open: boolean) {
+        details.open = open;
+        animation = null;
+        isClosing = false;
+        isExpanding = false;
+        details.style.height = details.style.overflow = "";
+      }
+    });
+  }
+
+  function initBrandFilter() {
+    const input = document.querySelector<HTMLInputElement>("[data-brand-filter]");
+    const list = document.querySelector<HTMLElement>("[data-brand-list]");
+    if (!input || !list) return;
+    const labels = Array.from(list.querySelectorAll<HTMLElement>("label"));
+
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      labels.forEach((label) => {
+        const match = (label.textContent ?? "").toLowerCase().includes(query);
+        label.classList.toggle("hidden", !match);
+      });
+    });
+  }
+
+  initAccordions();
+  initBrandFilter();
+</script>
