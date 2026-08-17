@@ -4,7 +4,11 @@ import { announcements } from "../../data/mock/announcements";
 
 const branches = getAllBranches();
 const messages = [
-  { icon: "/assets/icons/icon-map-pin.svg", text: `${branches.length} Sucursales a Nivel Nacional`, iconClass: "size-4" },
+  {
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-map-pin.svg`,
+    text: `${branches.length} Sucursales a Nivel Nacional`,
+    iconClass: "size-4",
+  },
   ...announcements.map((a) => ({
     ...a,
     iconClass: a.icon.includes("icon-users") ? "h-3 w-4" : "size-4",

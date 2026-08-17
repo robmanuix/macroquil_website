@@ -5,8 +5,8 @@ export interface Solution {
 }
 
 export const solutions: Solution[] = [
-  { label: "Seguridad para", highlight: "Hogares", image: "/assets/home/solution-hogares.png" },
-  { label: "Seguridad para", highlight: "Empresas", image: "/assets/home/solution-empresas.png" },
-  { label: "Seguridad para", highlight: "Industrias", image: "/assets/home/solution-industrias.png" },
-  { label: "Proyectos a", highlight: "Medidas", image: "/assets/home/solution-proyectos.png" },
+  { label: "Seguridad para", highlight: "Hogares", image: `${import.meta.env.BASE_URL}assets/home/solution-hogares.png` },
+  { label: "Seguridad para", highlight: "Empresas", image: `${import.meta.env.BASE_URL}assets/home/solution-empresas.png` },
+  { label: "Seguridad para", highlight: "Industrias", image: `${import.meta.env.BASE_URL}assets/home/solution-industrias.png` },
+  { label: "Proyectos a", highlight: "Medidas", image: `${import.meta.env.BASE_URL}assets/home/solution-proyectos.png` },
 ];

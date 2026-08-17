@@ -30,11 +30,11 @@ import { solutions } from "../../data/mock/solutions";
                   <span class="font-extrabold italic">{s.highlight}</span>
                 </p>
                 <a
-                  href="/productos"
+                  href={`${import.meta.env.BASE_URL}productos`}
                   aria-label={`Ver soluciones para ${s.highlight}`}
                   class="pointer-events-auto ml-auto flex items-center justify-center rounded-circle bg-primary-500 p-3"
                 >
-                  <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" draggable={false} />
+                  <img src={`${import.meta.env.BASE_URL}assets/icons/icon-arrow-right.svg`} alt="" class="size-4" draggable={false} />
                 </a>
               </div>
             </div>
@@ -47,11 +47,11 @@ import { solutions } from "../../data/mock/solutions";
   </div>
 
   <a
-    href="/productos"
+    href={`${import.meta.env.BASE_URL}productos`}
     class="flex items-center gap-2 rounded-circle bg-primary-500 px-5 py-3 text-base font-medium text-neutral-50"
   >
     Ver Nuestro Catálogo
-    <img src="/assets/icons/icon-arrow-right.svg" alt="" class="size-4" />
+    <img src={`${import.meta.env.BASE_URL}assets/icons/icon-arrow-right.svg`} alt="" class="size-4" />
   </a>
 </section>
 

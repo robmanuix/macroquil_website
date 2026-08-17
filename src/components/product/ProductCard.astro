@@ -36,12 +36,12 @@ const category = getCategoryById(product.categoryId);
       class="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-white transition-colors duration-300 group-hover:bg-primary-500"
     >
       <img
-        src="/assets/icons/icon-shopping-cart.svg"
+        src={`${import.meta.env.BASE_URL}assets/icons/icon-shopping-cart.svg`}
         alt=""
         class="absolute size-[18px] transition-opacity duration-200 group-hover:opacity-0"
       />
       <img
-        src="/assets/icons/icon-plus-white.svg"
+        src={`${import.meta.env.BASE_URL}assets/icons/icon-plus-white.svg`}
         alt=""
         class="absolute size-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />

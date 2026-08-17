@@ -21,7 +21,7 @@ import { testimonials } from "../../data/mock/testimonials";
               data-testimonials-item
             >
               <img
-                src="/assets/icons/icon-google.svg"
+                src={`${import.meta.env.BASE_URL}assets/icons/icon-google.svg`}
                 alt="Reseña de Google"
                 class="pointer-events-none absolute right-[22px] top-6 size-8"
               />
@@ -40,7 +40,7 @@ import { testimonials } from "../../data/mock/testimonials";
                   <p class="text-sm text-secondary-500">{t.author}</p>
                   <div class="flex items-center gap-1.5">
                     {Array.from({ length: 4 }).map(() => (
-                      <img src="/assets/icons/icon-star.svg" alt="" class="size-[18px]" draggable={false} />
+                      <img src={`${import.meta.env.BASE_URL}assets/icons/icon-star.svg`} alt="" class="size-[18px]" draggable={false} />
                     ))}
                   </div>
                 </div>

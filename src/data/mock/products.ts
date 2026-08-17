@@ -2,7 +2,7 @@ import type { Product } from "../../types";
 
 // Imágenes apuntan a un placeholder genérico hasta que se descarguen las
 // fotos reales de producto desde Figma (ver skill figma-design-to-code).
-const PLACEHOLDER = "/assets/placeholder-product.svg";
+const PLACEHOLDER = `${import.meta.env.BASE_URL}assets/placeholder-product.svg`;
 
 export const products: Product[] = [
   {

@@ -6,7 +6,7 @@ export interface MissionBlock {
 
 export const missionVision: MissionBlock[] = [
   {
-    icon: "/assets/icons/icon-vision.svg",
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-vision.svg`,
     title: "Misión",
     paragraphs: [
       "Generar confianza a nuestros clientes, ofreciendo equipos de avanzada tecnología, precios competitivos, asesoría técnica de excelencia, seguridad y compromiso.",
@@ -14,7 +14,7 @@ export const missionVision: MissionBlock[] = [
     ],
   },
   {
-    icon: "/assets/icons/icon-focus-target.svg",
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-focus-target.svg`,
     title: "Visión",
     paragraphs: [
       "Ser líderes en la comercialización de Sistemas de Seguridad Electrónica con innovación y desarrollo tecnológico con presencia Nacional e Internacional.",

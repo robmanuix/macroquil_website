@@ -8,10 +8,10 @@ const categories = getAllCategories();
 // aparecen en el árbol desplegado; el resto del catálogo real vive en
 // CategoryGrid (home) y en la navegación principal.
 const treeIcons: Record<string, string> = {
-  cctv: "/assets/icons/icon-cat-cctv.svg",
-  incendio: "/assets/icons/icon-cat-incendios.svg",
-  alarmas: "/assets/icons/icon-cat-alarmas.svg",
-  "control-acceso": "/assets/icons/icon-cat-accesos.svg",
+  cctv: `${import.meta.env.BASE_URL}assets/icons/icon-cat-cctv.svg`,
+  incendio: `${import.meta.env.BASE_URL}assets/icons/icon-cat-incendios.svg`,
+  alarmas: `${import.meta.env.BASE_URL}assets/icons/icon-cat-alarmas.svg`,
+  "control-acceso": `${import.meta.env.BASE_URL}assets/icons/icon-cat-accesos.svg`,
 };
 const treeLabels: Record<string, string> = {
   cctv: "CCTV",
@@ -40,12 +40,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
       <span class="flex items-center gap-2">
         <span class="relative flex size-6 shrink-0 items-center justify-center">
           <img
-            src="/assets/icons/icon-bag.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-bag.svg`}
             alt=""
             class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
           />
           <img
-            src="/assets/icons/icon-bag-light.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-bag-light.svg`}
             alt=""
             class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
           />
@@ -60,12 +60,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         </span>
         <span class="relative flex size-6 shrink-0 items-center justify-center">
           <img
-            src="/assets/icons/icon-angle-down.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`}
             alt=""
             class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
           />
           <img
-            src="/assets/icons/icon-angle-down-light.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-light.svg`}
             alt=""
             class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
           />
@@ -98,12 +98,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         <span class="flex items-center gap-2">
           <span class="relative flex size-6 shrink-0 items-center justify-center">
             <img
-              src="/assets/icons/icon-list.svg"
+              src={`${import.meta.env.BASE_URL}assets/icons/icon-list.svg`}
               alt=""
               class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
             />
             <img
-              src="/assets/icons/icon-list-light.svg"
+              src={`${import.meta.env.BASE_URL}assets/icons/icon-list-light.svg`}
               alt=""
               class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
             />
@@ -114,12 +114,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         </span>
         <span class="relative flex size-6 shrink-0 items-center justify-center">
           <img
-            src="/assets/icons/icon-angle-down.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`}
             alt=""
             class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
           />
           <img
-            src="/assets/icons/icon-angle-down-light.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-light.svg`}
             alt=""
             class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
           />
@@ -128,7 +128,7 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
       <div class="flex flex-col gap-2 px-3 pb-3 pt-2" data-accordion-content>
         <div class="relative">
           <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center">
-            <img src="/assets/icons/icon-search.svg" alt="" class="size-3.5 opacity-50" />
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-search.svg`} alt="" class="size-3.5 opacity-50" />
           </span>
           <input
             type="text"
@@ -157,12 +157,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         <span class="flex items-center gap-2">
           <span class="relative flex size-6 shrink-0 items-center justify-center">
             <img
-              src="/assets/icons/icon-percentage.svg"
+              src={`${import.meta.env.BASE_URL}assets/icons/icon-percentage.svg`}
               alt=""
               class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
             />
             <img
-              src="/assets/icons/icon-percentage-light.svg"
+              src={`${import.meta.env.BASE_URL}assets/icons/icon-percentage-light.svg`}
               alt=""
               class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
             />
@@ -173,12 +173,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         </span>
         <span class="relative flex size-6 shrink-0 items-center justify-center">
           <img
-            src="/assets/icons/icon-angle-down.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`}
             alt=""
             class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
           />
           <img
-            src="/assets/icons/icon-angle-down-light.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-light.svg`}
             alt=""
             class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
           />
@@ -203,12 +203,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         <span class="flex items-center gap-2">
           <span class="relative flex size-6 shrink-0 items-center justify-center">
             <img
-              src="/assets/icons/icon-star-outline.svg"
+              src={`${import.meta.env.BASE_URL}assets/icons/icon-star-outline.svg`}
               alt=""
               class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
             />
             <img
-              src="/assets/icons/icon-star-outline-light.svg"
+              src={`${import.meta.env.BASE_URL}assets/icons/icon-star-outline-light.svg`}
               alt=""
               class="absolute max-h-full max-w-full opacity-0 transition-opacity duration-200 group-open:opacity-100"
             />
@@ -219,12 +219,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         </span>
         <span class="relative flex size-6 shrink-0 items-center justify-center">
           <img
-            src="/assets/icons/icon-angle-down.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`}
             alt=""
             class="absolute max-h-full max-w-full transition-opacity duration-200 group-open:opacity-0"
           />
           <img
-            src="/assets/icons/icon-angle-down-light.svg"
+            src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-light.svg`}
             alt=""
             class="absolute max-h-full max-w-full rotate-180 opacity-0 transition-opacity duration-200 group-open:opacity-100"
           />
@@ -245,7 +245,7 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
 
   <div class="mt-3 w-full overflow-hidden rounded-2xl">
     <img
-      src="/assets/productos/ad-banner-dummy.png"
+      src={`${import.meta.env.BASE_URL}assets/productos/ad-banner-dummy.png`}
       alt="Espacio publicitario"
       class="h-[381px] w-full object-cover"
     />

@@ -14,12 +14,12 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
 <div class="flex w-full items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-12">
   <a href={ROUTES.HOME} class="flex shrink-0 items-center gap-2.5">
     <img
-      src="/assets/logos/logo-macroquil-mark.svg"
+      src={`${import.meta.env.BASE_URL}assets/logos/logo-macroquil-mark.svg`}
       alt=""
       class="h-10 w-[59.8px] lg:h-[57.4px] lg:w-[85.9px]"
     />
     <img
-      src="/assets/logos/logo-macroquil-wordmark.svg"
+      src={`${import.meta.env.BASE_URL}assets/logos/logo-macroquil-wordmark.svg`}
       alt="Macroquil"
       class="hidden h-[15.15px] w-[123.3px] sm:block"
     />
@@ -31,7 +31,7 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
     data-nav-open
     class="flex size-5 shrink-0 items-center justify-center lg:hidden"
   >
-    <img src="/assets/icons/icon-bars.svg" alt="" class="max-h-full max-w-full" />
+    <img src={`${import.meta.env.BASE_URL}assets/icons/icon-bars.svg`} alt="" class="max-h-full max-w-full" />
   </button>
 
   <form action={ROUTES.PRODUCTOS} class="min-w-px flex-1">
@@ -50,14 +50,14 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
         data-search-icon-btn
         class="search-icon-btn relative flex size-5 shrink-0 items-center justify-center"
       >
-        <img src="/assets/icons/icon-search.svg" alt="" class="search-icon absolute size-4" />
-        <img src="/assets/icons/icon-close.svg" alt="" class="clear-icon absolute size-4" />
+        <img src={`${import.meta.env.BASE_URL}assets/icons/icon-search.svg`} alt="" class="search-icon absolute size-4" />
+        <img src={`${import.meta.env.BASE_URL}assets/icons/icon-close.svg`} alt="" class="clear-icon absolute size-4" />
       </button>
     </div>
   </form>
 
   <button type="button" aria-label="Carrito" class="flex size-5 shrink-0 items-center justify-center">
-    <img src="/assets/icons/icon-cart.svg" alt="" class="max-h-full max-w-full" />
+    <img src={`${import.meta.env.BASE_URL}assets/icons/icon-cart.svg`} alt="" class="max-h-full max-w-full" />
   </button>
 
   <a
@@ -65,7 +65,7 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
     class="hidden shrink-0 items-center gap-2 rounded-circle bg-primary-500 px-4 py-2.5 lg:flex"
   >
     <span class="flex size-4 shrink-0 items-center justify-center">
-      <img src="/assets/icons/icon-users.svg" alt="" class="max-h-full max-w-full" />
+      <img src={`${import.meta.env.BASE_URL}assets/icons/icon-users.svg`} alt="" class="max-h-full max-w-full" />
     </span>
     <span class="whitespace-nowrap text-base font-medium text-neutral-50">Zona de clientes</span>
   </a>

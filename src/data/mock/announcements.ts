@@ -5,15 +5,15 @@ export interface Announcement {
 
 export const announcements: Announcement[] = [
   {
-    icon: "/assets/icons/icon-partnership.svg",
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-partnership.svg`,
     text: "Distribuidores oficiales de marcas líderes",
   },
   {
-    icon: "/assets/icons/icon-security-blindaje.svg",
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-security-blindaje.svg`,
     text: "+25 años protegiendo hogares y empresas",
   },
   {
-    icon: "/assets/icons/icon-users.svg",
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-users.svg`,
     text: "Asesoría técnica y cotización en 24h",
   },
 ];

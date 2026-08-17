@@ -5,10 +5,10 @@ import type { NavItem } from "../../types";
 // muestran visualmente (chevron) pero sin submenú funcional. "Productos" es
 // un link directo, sin ícono de despliegue.
 export const mainNav: NavItem[] = [
-  { label: "Inicio", href: "/" },
-  { label: "Nosotros", href: "/nosotros" },
-  { label: "Productos", href: "/productos" },
+  { label: "Inicio", href: import.meta.env.BASE_URL },
+  { label: "Nosotros", href: `${import.meta.env.BASE_URL}nosotros` },
+  { label: "Productos", href: `${import.meta.env.BASE_URL}productos` },
   { label: "Servicios en Línea", dropdown: true },
   { label: "informativos", dropdown: true },
-  { label: "Contáctenos", href: "/contactenos" },
+  { label: "Contáctenos", href: `${import.meta.env.BASE_URL}contactenos` },
 ];

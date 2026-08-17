@@ -44,16 +44,16 @@ export const footerColumns: FooterColumn[] = [
 ];
 
 export const socialLinks = [
-  { name: "facebook", icon: "/assets/icons/icon-facebook.svg", href: "https://facebook.com/macroquil" },
-  { name: "youtube", icon: "/assets/icons/icon-youtube.svg", href: "#" },
-  { name: "instagram", icon: "/assets/icons/icon-instagram.svg", href: "https://instagram.com/macroquil" },
-  { name: "linkedin", icon: "/assets/icons/icon-linkedin.svg", href: "#" },
+  { name: "facebook", icon: `${import.meta.env.BASE_URL}assets/icons/icon-facebook.svg`, href: "https://facebook.com/macroquil" },
+  { name: "youtube", icon: `${import.meta.env.BASE_URL}assets/icons/icon-youtube.svg`, href: "#" },
+  { name: "instagram", icon: `${import.meta.env.BASE_URL}assets/icons/icon-instagram.svg`, href: "https://instagram.com/macroquil" },
+  { name: "linkedin", icon: `${import.meta.env.BASE_URL}assets/icons/icon-linkedin.svg`, href: "#" },
 ];
 
 export const paymentMethods = [
-  { name: "Visa", icon: "/assets/icons/payment-visa.png" },
-  { name: "Amex", icon: "/assets/icons/payment-amex.png" },
-  { name: "Maestro", icon: "/assets/icons/payment-maestro.png" },
-  { name: "JCB", icon: "/assets/icons/payment-jcb.png" },
-  { name: "Discover", icon: "/assets/icons/payment-discover.png" },
+  { name: "Visa", icon: `${import.meta.env.BASE_URL}assets/icons/payment-visa.png` },
+  { name: "Amex", icon: `${import.meta.env.BASE_URL}assets/icons/payment-amex.png` },
+  { name: "Maestro", icon: `${import.meta.env.BASE_URL}assets/icons/payment-maestro.png` },
+  { name: "JCB", icon: `${import.meta.env.BASE_URL}assets/icons/payment-jcb.png` },
+  { name: "Discover", icon: `${import.meta.env.BASE_URL}assets/icons/payment-discover.png` },
 ];

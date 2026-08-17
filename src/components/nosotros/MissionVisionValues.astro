@@ -3,7 +3,12 @@ import { missionVision, values } from "../../data/mock/mission-vision";
 
 const philosophyBlocks = [
   ...missionVision.map((b) => ({ ...b, isValues: false as const })),
-  { icon: "/assets/icons/icon-mood-wink.svg", title: "Valores", paragraphs: [] as string[], isValues: true as const },
+  {
+    icon: `${import.meta.env.BASE_URL}assets/icons/icon-mood-wink.svg`,
+    title: "Valores",
+    paragraphs: [] as string[],
+    isValues: true as const,
+  },
 ];
 ---
 
@@ -36,7 +41,7 @@ const philosophyBlocks = [
       <div class="w-full shrink-0 md:max-w-[600px]">
         <div class="overflow-hidden rounded-2xl" data-mvv-image-mask>
           <img
-            src="/assets/nosotros/mision-vision-photo.png"
+            src={`${import.meta.env.BASE_URL}assets/nosotros/mision-vision-photo.png`}
             alt=""
             class="h-[350px] w-full object-cover"
             data-mvv-image
