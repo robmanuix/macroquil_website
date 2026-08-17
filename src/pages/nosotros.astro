@@ -20,8 +20,11 @@ import { ROUTES } from "../lib/constants";
 
   <IntroSection />
 
-  <div class="px-12">
-    <HeroImage src={`${import.meta.env.BASE_URL}assets/nosotros/nosotros-hero.png`} />
+  <div class="px-4 sm:px-6 lg:px-12">
+    <HeroImage
+      src={`${import.meta.env.BASE_URL}assets/nosotros/nosotros-hero.png`}
+      class="aspect-[4/3] sm:aspect-auto sm:h-[550px]"
+    />
   </div>
 
   <BrandCarousel />

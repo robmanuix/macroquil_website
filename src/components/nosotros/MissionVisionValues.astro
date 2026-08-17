@@ -43,7 +43,7 @@ const philosophyBlocks = [
           <img
             src={`${import.meta.env.BASE_URL}assets/nosotros/mision-vision-photo.png`}
             alt=""
-            class="h-[350px] w-full object-cover"
+            class="aspect-[4/3] w-full object-cover sm:aspect-auto sm:h-[350px]"
             data-mvv-image
           />
         </div>
@@ -76,13 +76,15 @@ const philosophyBlocks = [
         <div class="absolute inset-0 flex flex-col justify-between gap-8" data-mvv-final-group>
           {
             philosophyBlocks.map((block) => (
-              <div class="flex flex-col gap-2.5 text-secondary-500">
+              <div
+                class="flex flex-col items-center gap-2.5 text-center text-secondary-500 md:items-start md:text-left"
+              >
                 <span class="flex size-[42px] shrink-0 items-center justify-center">
                   <img src={block.icon} alt="" class="max-h-full max-w-full" />
                 </span>
                 <p class="text-4xl font-bold leading-[1.2] sm:text-5xl">{block.title}</p>
                 {block.isValues ? (
-                  <ul class="grid grid-cols-2 gap-x-8 gap-y-2 text-base">
+                  <ul class="grid grid-cols-2 gap-x-8 gap-y-2 text-left text-base">
                     {values.map((v) => (
                       <li class="list-disc marker:text-primary-500 ms-6">{v}</li>
                     ))}
