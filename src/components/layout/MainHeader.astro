@@ -11,7 +11,7 @@ const { searchBg = "white" } = Astro.props;
 const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
 ---
 
-<div class="flex w-full items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-12">
+<div class="flex w-full items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:gap-6 lg:px-12" data-main-header>
   <a href={ROUTES.HOME} class="flex shrink-0 items-center gap-2.5">
     <img
       src={`${import.meta.env.BASE_URL}assets/logos/logo-macroquil-mark.svg`}
@@ -40,6 +40,7 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
         type="search"
         name="q"
         placeholder="Buscar por "
+        autocomplete="off"
         data-search-input
         data-search-suggestions={JSON.stringify(searchSuggestions)}
         class="w-full min-w-0 flex-1 bg-transparent text-sm text-secondary-400 placeholder:text-secondary-400 focus:outline-none"

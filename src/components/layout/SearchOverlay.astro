@@ -1,0 +1,700 @@
+---
+import ProductCard from "../product/ProductCard.astro";
+import { getAllProducts, getAllCategories, getAllBrands } from "../../lib/repository";
+import { ROUTES } from "../../lib/constants";
+
+const products = getAllProducts();
+const categories = getAllCategories();
+
+// Marcas del select "Marca": se arman desde las marcas presentes en el
+// catálogo real (no desde el listado de 18 del carrusel), porque hay
+// productos de marcas (Intelbras, Vipertek, Genesis) que todavía no tienen
+// logo cargado y por lo tanto no están en ese listado.
+function titleCaseFallback(slug: string) {
+  return slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+const brandNameBySlug = new Map(getAllBrands().map((b) => [b.slug, b.name]));
+function brandLabel(slug: string) {
+  return brandNameBySlug.get(slug) ?? titleCaseFallback(slug);
+}
+const brandOptions = [...new Set(products.map((p) => p.brand))].sort((a, b) =>
+  brandLabel(a).localeCompare(brandLabel(b))
+);
+
+const selectClass =
+  "w-full appearance-none rounded-full border border-secondary-200 bg-white py-2 pl-4 pr-9 text-sm text-secondary-500 focus:outline-none";
+
+// Solo las categorías que también aparecen en el árbol del sidebar de
+// Productos tienen ícono propio; acá el chip es de texto plano, así que se
+// muestran las 8 reales del catálogo.
+const chipLabels: Record<string, string> = {
+  cctv: "CCTV",
+  incendio: "Incendios",
+  alarmas: "Alarmas",
+  "control-acceso": "Accesos",
+  perimetral: "Perimetral",
+  analiticas: "Analíticas",
+  redes: "Redes",
+  "respaldo-energia": "Energía",
+};
+
+const categoryChips = categories
+  .filter((cat) => chipLabels[cat.id])
+  .map((cat) => ({ id: cat.id, label: chipLabels[cat.id] }));
+
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+---
+
+<div class="fixed inset-0 z-[55] hidden" data-search-overlay aria-hidden="true">
+  <div
+    class="absolute inset-x-0 bottom-0 bg-secondary-900/50 opacity-0 backdrop-blur-sm transition-opacity duration-200"
+    data-search-backdrop
+  >
+  </div>
+
+  <div
+    class="absolute inset-x-0 bottom-0 flex -translate-y-2 flex-col overflow-hidden bg-neutral-50 opacity-0 shadow-[0px_24px_48px_0px_rgba(0,0,0,0.18)] transition-[opacity,transform] duration-200 ease-out"
+    data-search-panel
+  >
+    <div class="flex shrink-0 flex-col gap-3 border-b border-secondary-100 bg-white px-4 py-3 sm:px-6 lg:px-12">
+      <div class="flex items-center justify-between gap-4">
+        <div class="hidden min-w-0 flex-1 items-center gap-3 lg:flex">
+          <span class="shrink-0 text-sm text-secondary-500">Categorías:</span>
+          <div class="chip-row flex min-w-0 flex-1 items-center gap-2 overflow-x-auto" data-search-chips>
+            <button
+              type="button"
+              data-search-chip
+              data-chip-value="all"
+              aria-pressed="true"
+              class="chip-active shrink-0 whitespace-nowrap rounded-circle border border-secondary-200 px-4 py-2 text-sm font-medium text-secondary-500 transition-colors duration-150"
+            >
+              Todos
+            </button>
+            {
+              categoryChips.map((cat) => (
+                <button
+                  type="button"
+                  data-search-chip
+                  data-chip-value={cat.id}
+                  aria-pressed="false"
+                  class="shrink-0 whitespace-nowrap rounded-circle border border-secondary-200 px-4 py-2 text-sm font-medium text-secondary-500 transition-colors duration-150"
+                >
+                  {cat.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-search-filters-open
+          class="flex shrink-0 items-center gap-2 rounded-circle border border-secondary-200 px-4 py-2 text-sm font-medium text-secondary-500 lg:hidden"
+        >
+          <img src={`${import.meta.env.BASE_URL}assets/icons/icon-list.svg`} alt="" class="size-4" />
+          Filtros
+        </button>
+
+        <button
+          type="button"
+          aria-label="Cerrar búsqueda"
+          data-search-close
+          class="flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-secondary-100"
+        >
+          <img src={`${import.meta.env.BASE_URL}assets/icons/icon-close.svg`} alt="" class="size-4" />
+        </button>
+      </div>
+
+      <div class="hidden items-center justify-between gap-4 lg:flex">
+        <div class="flex items-center gap-3">
+          <span class="shrink-0 text-sm text-secondary-500">Filtrar por:</span>
+          <div class="relative w-full max-w-[220px]">
+          <select data-search-select="brand" class={selectClass}>
+            <option value="all">Todas las Marcas</option>
+            {brandOptions.map((slug) => <option value={slug}>{brandLabel(slug)}</option>)}
+          </select>
+          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+          </span>
+        </div>
+        <div class="relative w-full max-w-[220px]">
+          <select data-search-select="featured" class={selectClass}>
+            <option value="all">Más Destacadas</option>
+            <option value="1">Solo destacados</option>
+          </select>
+          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+          </span>
+        </div>
+          <div class="relative w-full max-w-[220px]">
+            <select data-search-select="promo" class={selectClass}>
+              <option value="all">Promociones</option>
+              <option value="1">Solo en promoción</option>
+            </select>
+            <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
+              <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+            </span>
+          </div>
+        </div>
+
+        <a href={ROUTES.PRODUCTOS} class="shrink-0 text-sm font-bold text-primary-500 underline underline-offset-2">
+          Ir a Productos
+        </a>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-12" data-search-scroll>
+      <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-search-skeleton>
+        {
+          Array.from({ length: 8 }).map(() => (
+            <div class="flex h-[380px] w-full flex-col gap-2 rounded-2xl bg-white p-2">
+              <div class="skeleton-shimmer flex-1 rounded-xl" />
+              <div class="flex items-center gap-2.5 rounded-2xl bg-secondary-100 p-4">
+                <div class="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <div class="skeleton-shimmer h-3.5 w-3/4 rounded-md" />
+                  <div class="skeleton-shimmer h-3 w-1/2 rounded-md" />
+                </div>
+                <div class="skeleton-shimmer size-12 shrink-0 rounded-full" />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-search-grid>
+        {
+          products.map((p) => (
+            <div
+              class="search-item"
+              data-search-item
+              data-name={normalize(`${p.name} ${p.sku} ${p.brand}`)}
+              data-category={p.categoryId}
+              data-brand={p.brand}
+              data-featured={p.featured ? "1" : "0"}
+              data-promo={p.promo ? "1" : "0"}
+            >
+              <ProductCard product={p} />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="hidden flex-col items-center gap-3 py-16 text-center" data-search-empty>
+        <span class="flex size-14 items-center justify-center rounded-full bg-secondary-100">
+          <img src={`${import.meta.env.BASE_URL}assets/icons/icon-search.svg`} alt="" class="size-5 opacity-50" />
+        </span>
+        <p class="text-base font-medium text-secondary-500">No encontramos resultados</p>
+        <p class="max-w-[360px] text-sm text-secondary-400">
+          Probá con otro término, o escribinos por WhatsApp y te ayudamos a encontrar lo que necesitás.
+        </p>
+      </div>
+
+      <div class="h-px w-full" data-search-sentinel></div>
+
+      <div class="hidden items-center justify-center py-8" data-search-spinner>
+        <img
+          src={`${import.meta.env.BASE_URL}assets/icons/icon-spinner.svg`}
+          alt=""
+          class="size-8 animate-spin"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fixed inset-0 z-[60] hidden lg:hidden" data-search-sheet-overlay aria-hidden="true">
+  <div
+    class="absolute inset-0 bg-secondary-900/50 opacity-0 transition-opacity duration-200"
+    data-search-sheet-backdrop
+  >
+  </div>
+  <div
+    class="absolute inset-x-0 bottom-0 flex max-h-[80vh] translate-y-full flex-col overflow-hidden rounded-t-2xl bg-white transition-transform duration-300 ease-out"
+    data-search-sheet-panel
+  >
+    <div class="flex shrink-0 items-center justify-between border-b border-secondary-100 px-4 py-3">
+      <p class="text-base font-semibold text-secondary-500">Filtros</p>
+      <button
+        type="button"
+        aria-label="Cerrar filtros"
+        data-search-sheet-close
+        class="flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-secondary-100"
+      >
+        <img src={`${import.meta.env.BASE_URL}assets/icons/icon-close.svg`} alt="" class="size-4" />
+      </button>
+    </div>
+
+    <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-5">
+      <div class="flex flex-col gap-2">
+        <p class="text-sm text-secondary-500">Categorías</p>
+        <div class="chip-row flex items-center gap-2 overflow-x-auto" data-search-chips>
+          <button
+            type="button"
+            data-search-chip
+            data-chip-value="all"
+            aria-pressed="true"
+            class="chip-active shrink-0 whitespace-nowrap rounded-circle border border-secondary-200 px-4 py-2 text-sm font-medium text-secondary-500 transition-colors duration-150"
+          >
+            Todos
+          </button>
+          {
+            categoryChips.map((cat) => (
+              <button
+                type="button"
+                data-search-chip
+                data-chip-value={cat.id}
+                aria-pressed="false"
+                class="shrink-0 whitespace-nowrap rounded-circle border border-secondary-200 px-4 py-2 text-sm font-medium text-secondary-500 transition-colors duration-150"
+              >
+                {cat.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="text-sm text-secondary-500">Marca</p>
+        <div class="relative w-full">
+          <select data-search-select="brand" class={selectClass}>
+            <option value="all">Todas las Marcas</option>
+            {brandOptions.map((slug) => <option value={slug}>{brandLabel(slug)}</option>)}
+          </select>
+          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="text-sm text-secondary-500">Destacados</p>
+        <div class="relative w-full">
+          <select data-search-select="featured" class={selectClass}>
+            <option value="all">Más Destacadas</option>
+            <option value="1">Solo destacados</option>
+          </select>
+          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="text-sm text-secondary-500">Promociones</p>
+        <div class="relative w-full">
+          <select data-search-select="promo" class={selectClass}>
+            <option value="all">Promociones</option>
+            <option value="1">Solo en promoción</option>
+          </select>
+          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="shrink-0 border-t border-secondary-100 p-4">
+      <button
+        type="button"
+        data-search-sheet-apply
+        class="w-full rounded-circle bg-primary-500 py-3 text-center text-base font-medium text-neutral-50"
+      >
+        Ver resultados
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .chip-row {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Solo se desvanece el borde derecho (más contenido para scrollear); el
+       izquierdo no, porque "Todos" arranca pegado al borde y un fade ahí
+       se ve como un degradado sucio sobre el primer chip. */
+    -webkit-mask-image: linear-gradient(to right, black, black calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, black, black calc(100% - 32px), transparent);
+  }
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-search-chip].chip-active {
+    background-color: var(--color-secondary-500);
+    color: var(--color-secondary-100);
+    border-color: transparent;
+  }
+
+  .search-item {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .search-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /*
+   * Skeleton de precarga: en vez de un pulso de opacidad genérico, cada
+   * bloque tiene una franja de brillo que lo barre de izquierda a derecha
+   * — el efecto de shimmer real que se espera de un skeleton, y además
+   * cada tarjeta reproduce la anatomía del ProductCard real (imagen +
+   * barra de info con dos líneas de texto + botón circular) para que la
+   * precarga anticipe la forma del contenido, no solo un bloque genérico.
+   */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-secondary-100);
+  }
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes skeleton-shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-item {
+      transition: none;
+    }
+    .skeleton-shimmer::after {
+      animation: none;
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  function initSearchOverlay() {
+    const overlay = document.querySelector<HTMLElement>("[data-search-overlay]");
+    const backdrop = document.querySelector<HTMLElement>("[data-search-backdrop]");
+    const panel = document.querySelector<HTMLElement>("[data-search-panel]");
+    const closeBtn = document.querySelector<HTMLElement>("[data-search-close]");
+    const scrollEl = document.querySelector<HTMLElement>("[data-search-scroll]");
+    const grid = document.querySelector<HTMLElement>("[data-search-grid]");
+    const skeleton = document.querySelector<HTMLElement>("[data-search-skeleton]");
+    const emptyState = document.querySelector<HTMLElement>("[data-search-empty]");
+    const sentinel = document.querySelector<HTMLElement>("[data-search-sentinel]");
+    const spinner = document.querySelector<HTMLElement>("[data-search-spinner]");
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-search-chip]"));
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-search-input]"));
+    if (
+      !overlay ||
+      !backdrop ||
+      !panel ||
+      !closeBtn ||
+      !scrollEl ||
+      !grid ||
+      !skeleton ||
+      !emptyState ||
+      !sentinel ||
+      !spinner
+    ) {
+      return;
+    }
+
+    const items = Array.from(grid.querySelectorAll<HTMLElement>("[data-search-item]"));
+    const BATCH_SIZE = 8;
+    const LOAD_DELAY_MS = 450;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SKELETON_MS = prefersReducedMotion ? 0 : 800;
+
+    grid.style.display = "none";
+
+    let activeCategory = "all";
+    let activeBrand = "all";
+    let activeFeatured = "all";
+    let activePromo = "all";
+    let query = "";
+    let visibleCount = BATCH_SIZE;
+    let matches: HTMLElement[] = [];
+    let isOpen = false;
+    let isLoadingMore = false;
+    let currentInput: HTMLInputElement | null = null;
+
+    function normalize(s: string) {
+      return s
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function reveal(el: HTMLElement, index: number) {
+      el.style.transitionDelay = `${(index % BATCH_SIZE) * 30}ms`;
+      requestAnimationFrame(() => el.classList.add("is-visible"));
+    }
+
+    function render() {
+      matches = items.filter((el) => {
+        const matchesCategory = activeCategory === "all" || el.dataset.category === activeCategory;
+        const matchesBrand = activeBrand === "all" || el.dataset.brand === activeBrand;
+        const matchesFeatured = activeFeatured === "all" || el.dataset.featured === "1";
+        const matchesPromo = activePromo === "all" || el.dataset.promo === "1";
+        const matchesQuery = !query || (el.dataset.name ?? "").includes(query);
+        return matchesCategory && matchesBrand && matchesFeatured && matchesPromo && matchesQuery;
+      });
+
+      items.forEach((el) => {
+        el.classList.remove("is-visible");
+        el.style.display = "none";
+      });
+
+      matches.slice(0, visibleCount).forEach((el, i) => {
+        el.style.display = "";
+        reveal(el, i);
+      });
+
+      emptyState!.classList.toggle("hidden", matches.length > 0);
+      emptyState!.classList.toggle("flex", matches.length === 0);
+
+      // En pantallas grandes, la primera tanda ya puede llenar el alto
+      // visible del panel sin que el usuario llegue a scrollear — el
+      // centinela nunca "entra" en viewport (ya está adentro desde el
+      // arranque), así que un IntersectionObserver puro nunca dispara ahí.
+      // Por eso se revisa activamente después de cada render/carga, no solo
+      // reaccionando a scroll.
+      maybeLoadMore();
+    }
+
+    function applyFilters() {
+      visibleCount = BATCH_SIZE;
+      render();
+    }
+
+    function maybeLoadMore() {
+      if (!isOpen || isLoadingMore || visibleCount >= matches.length) return;
+      const scrollRect = scrollEl!.getBoundingClientRect();
+      const sentinelRect = sentinel!.getBoundingClientRect();
+      if (sentinelRect.top <= scrollRect.bottom + 200) {
+        loadMore();
+      }
+    }
+
+    function loadMore() {
+      if (isLoadingMore || visibleCount >= matches.length) return;
+      isLoadingMore = true;
+      spinner!.classList.remove("hidden");
+      spinner!.classList.add("flex");
+      window.setTimeout(() => {
+        const previousCount = visibleCount;
+        visibleCount = Math.min(visibleCount + BATCH_SIZE, matches.length);
+        matches.slice(previousCount, visibleCount).forEach((el, i) => {
+          el.style.display = "";
+          reveal(el, i);
+        });
+        spinner!.classList.add("hidden");
+        spinner!.classList.remove("flex");
+        isLoadingMore = false;
+        // Puede que la tanda recién cargada tampoco alcance a llenar la
+        // pantalla (monitores grandes) — se revisa de nuevo en cadena.
+        maybeLoadMore();
+      }, LOAD_DELAY_MS);
+    }
+
+    let scrollTicking = false;
+    scrollEl.addEventListener(
+      "scroll",
+      () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          maybeLoadMore();
+        });
+      },
+      { passive: true }
+    );
+
+    // Los chips (y los selects más abajo) existen dos veces en el DOM — una
+    // copia en la barra de escritorio y otra dentro del bottom sheet de
+    // mobile — así que el estado se sincroniza por valor entre ambas
+    // copias, no solo en el elemento que disparó el cambio.
+    function setActiveCategory(value: string) {
+      activeCategory = value;
+      chips.forEach((c) => {
+        const isActive = c.dataset.chipValue === value;
+        c.classList.toggle("chip-active", isActive);
+        c.setAttribute("aria-pressed", String(isActive));
+      });
+      applyFilters();
+    }
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => setActiveCategory(chip.dataset.chipValue ?? "all"));
+    });
+
+    const selects = Array.from(document.querySelectorAll<HTMLSelectElement>("[data-search-select]"));
+    function setSelectValue(key: string, value: string) {
+      selects.forEach((s) => {
+        if (s.dataset.searchSelect === key) s.value = value;
+      });
+      if (key === "brand") activeBrand = value;
+      else if (key === "featured") activeFeatured = value;
+      else if (key === "promo") activePromo = value;
+      applyFilters();
+    }
+    selects.forEach((select) => {
+      select.addEventListener("change", () => {
+        setSelectValue(select.dataset.searchSelect ?? "", select.value);
+      });
+    });
+
+    let debounceTimer: number | undefined;
+    inputs.forEach((input) => {
+      input.addEventListener("input", () => {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(() => {
+          query = normalize(input.value.trim());
+          applyFilters();
+        }, 200);
+      });
+    });
+
+    function positionAt(triggerInput: HTMLInputElement) {
+      const headerBar = triggerInput.closest("[data-main-header]");
+      // El backdrop arranca en el mismo punto que el panel: nunca debe
+      // taparse el header (con el buscador adentro), solo lo que hay debajo.
+      const top = headerBar ? headerBar.getBoundingClientRect().bottom : 0;
+      backdrop!.style.top = `${Math.max(top, 0)}px`;
+      panel!.style.top = `${Math.max(top, 0)}px`;
+    }
+
+    function open(triggerInput: HTMLInputElement) {
+      if (isOpen) return;
+      isOpen = true;
+      currentInput = triggerInput;
+
+      positionAt(triggerInput);
+
+      overlay!.classList.remove("hidden");
+      overlay!.setAttribute("aria-hidden", "false");
+      document.body.classList.add("overflow-hidden");
+
+      query = normalize(triggerInput.value.trim());
+
+      // Estado de precarga: se ve el skeleton primero, y recién después de
+      // un breve delay aparece la grilla real con su propio fade-up.
+      grid!.style.display = "none";
+      skeleton!.style.display = "";
+      emptyState!.classList.add("hidden");
+      emptyState!.classList.remove("flex");
+
+      window.setTimeout(() => {
+        skeleton!.style.display = "none";
+        grid!.style.display = "";
+        applyFilters();
+      }, SKELETON_MS);
+
+      requestAnimationFrame(() => {
+        backdrop!.classList.remove("opacity-0");
+        panel!.classList.remove("opacity-0", "-translate-y-2");
+      });
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      currentInput = null;
+      backdrop!.classList.add("opacity-0");
+      panel!.classList.add("opacity-0", "-translate-y-2");
+      document.body.classList.remove("overflow-hidden");
+      window.setTimeout(() => {
+        overlay!.classList.add("hidden");
+        overlay!.setAttribute("aria-hidden", "true");
+      }, 200);
+    }
+
+    if (prefersReducedMotion) {
+      panel.style.transition = "none";
+      backdrop.style.transition = "none";
+    }
+
+    inputs.forEach((input) => {
+      input.addEventListener("focus", () => open(input));
+      input.addEventListener("click", () => open(input));
+    });
+
+    closeBtn.addEventListener("click", close);
+    backdrop.addEventListener("click", close);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+    function repositionIfOpen() {
+      if (!isOpen || !currentInput) return;
+      positionAt(currentInput);
+    }
+    // El body queda bloqueado mientras el buscador está abierto (ver
+    // open/close), así que la página no se mueve — solo hace falta
+    // reposicionar en resize, no en cada scroll.
+    window.addEventListener("resize", repositionIfOpen);
+
+    // Bottom sheet de filtros (solo mobile): agrupa categorías + marca +
+    // destacados + promociones en un solo panel, disparado por el botón
+    // "Filtros" que reemplaza a la fila de chips/selects de escritorio.
+    const filtersOpenBtn = document.querySelector<HTMLElement>("[data-search-filters-open]");
+    const sheetOverlay = document.querySelector<HTMLElement>("[data-search-sheet-overlay]");
+    const sheetBackdrop = document.querySelector<HTMLElement>("[data-search-sheet-backdrop]");
+    const sheetPanel = document.querySelector<HTMLElement>("[data-search-sheet-panel]");
+    const sheetCloseBtn = document.querySelector<HTMLElement>("[data-search-sheet-close]");
+    const sheetApplyBtn = document.querySelector<HTMLElement>("[data-search-sheet-apply]");
+
+    if (filtersOpenBtn && sheetOverlay && sheetBackdrop && sheetPanel && sheetCloseBtn && sheetApplyBtn) {
+      let isSheetOpen = false;
+
+      function openSheet() {
+        if (isSheetOpen) return;
+        isSheetOpen = true;
+        sheetOverlay!.classList.remove("hidden");
+        sheetOverlay!.setAttribute("aria-hidden", "false");
+        requestAnimationFrame(() => {
+          sheetBackdrop!.classList.remove("opacity-0");
+          sheetPanel!.classList.remove("translate-y-full");
+        });
+      }
+
+      function closeSheet() {
+        if (!isSheetOpen) return;
+        isSheetOpen = false;
+        sheetBackdrop!.classList.add("opacity-0");
+        sheetPanel!.classList.add("translate-y-full");
+        window.setTimeout(() => {
+          sheetOverlay!.classList.add("hidden");
+          sheetOverlay!.setAttribute("aria-hidden", "true");
+        }, 300);
+      }
+
+      if (prefersReducedMotion) {
+        sheetPanel.style.transition = "none";
+        sheetBackdrop.style.transition = "none";
+      }
+
+      filtersOpenBtn.addEventListener("click", openSheet);
+      sheetCloseBtn.addEventListener("click", closeSheet);
+      sheetApplyBtn.addEventListener("click", closeSheet);
+      sheetBackdrop.addEventListener("click", closeSheet);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeSheet();
+      });
+    }
+  }
+
+  initSearchOverlay();
+</script>

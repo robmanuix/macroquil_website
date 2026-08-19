@@ -8,9 +8,12 @@ export interface Product {
   shortDescription: string;
   description: string;
   price?: number;
-  images: string[];
+  images: ImageMetadata[];
   specs: { label: string; value: string }[];
   featured?: boolean;
+  // Contenido dummy hasta que Odoo exponga precio/flag promocional real
+  // (ver alcance de la API — Bloque 3 no lo cubre todavía).
+  promo?: boolean;
 }
 
 export interface Category {
@@ -24,7 +27,7 @@ export interface Brand {
   id: string;
   slug: string;
   name: string;
-  logo: string;
+  logo: ImageMetadata;
 }
 
 export interface Branch {

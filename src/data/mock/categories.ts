@@ -8,4 +8,5 @@ export const categories: Category[] = [
   { id: "perimetral", slug: "deteccion-perimetral", name: "Detección Perimetral", icon: "shield" },
   { id: "analiticas", slug: "analiticas", name: "Analíticas", icon: "chart" },
   { id: "redes", slug: "redes-cableado", name: "Redes y Cableado", icon: "network" },
+  { id: "respaldo-energia", slug: "respaldo-energia", name: "Respaldo de Energía", icon: "battery" },
 ];

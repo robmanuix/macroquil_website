@@ -187,7 +187,7 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 .brand-marquee-track {
-  animation: brand-marquee 28s linear infinite;
+  animation: brand-marquee 90s linear infinite;
 }
 
 .brand-marquee-viewport:hover .brand-marquee-track {
