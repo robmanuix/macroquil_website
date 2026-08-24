@@ -44,10 +44,11 @@ export const footerColumns: FooterColumn[] = [
 ];
 
 export const socialLinks = [
-  { name: "facebook", icon: `${import.meta.env.BASE_URL}assets/icons/icon-facebook.svg`, href: "https://facebook.com/macroquil" },
-  { name: "youtube", icon: `${import.meta.env.BASE_URL}assets/icons/icon-youtube.svg`, href: "#" },
-  { name: "instagram", icon: `${import.meta.env.BASE_URL}assets/icons/icon-instagram.svg`, href: "https://instagram.com/macroquil" },
-  { name: "linkedin", icon: `${import.meta.env.BASE_URL}assets/icons/icon-linkedin.svg`, href: "#" },
+  { name: "facebook", icon: `${import.meta.env.BASE_URL}assets/icons/icon-facebook.svg`, href: "https://www.facebook.com/macroquil" },
+  { name: "instagram", icon: `${import.meta.env.BASE_URL}assets/icons/icon-instagram.svg`, href: "https://www.instagram.com/macroquil.ec/" },
+  { name: "linkedin", icon: `${import.meta.env.BASE_URL}assets/icons/icon-linkedin.svg`, href: "https://www.linkedin.com/company/macroquil-s-a-/" },
+  { name: "youtube", icon: `${import.meta.env.BASE_URL}assets/icons/icon-youtube.svg`, href: "https://www.youtube.com/@macroquil" },
+  { name: "tiktok", icon: `${import.meta.env.BASE_URL}assets/icons/icon-tiktok.svg`, href: "https://www.tiktok.com/@macroquil" },
 ];
 
 export const paymentMethods = [

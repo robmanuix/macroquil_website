@@ -63,7 +63,7 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
 
   <a
     href="#zona-clientes"
-    class="hidden shrink-0 items-center gap-2 rounded-circle bg-primary-500 px-4 py-2.5 lg:flex"
+    class="cta-pulse hidden shrink-0 items-center gap-2 rounded-circle bg-primary-500 px-4 py-2.5 lg:flex"
   >
     <span class="flex size-4 shrink-0 items-center justify-center">
       <img src={`${import.meta.env.BASE_URL}assets/icons/icon-users.svg`} alt="" class="max-h-full max-w-full" />
@@ -158,6 +158,10 @@ const searchBgClass = searchBg === "neutral" ? "bg-neutral-50" : "bg-white";
           input.value = "";
           updateIconState();
           input.focus();
+          // Asignar .value no dispara "input" — el Megabuscador escucha ese
+          // evento para refiltrar, así que hay que emitirlo a mano o se
+          // queda mostrando "sin resultados" con el texto anterior.
+          input.dispatchEvent(new Event("input", { bubbles: true }));
         }
       });
     }

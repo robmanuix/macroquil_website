@@ -37,6 +37,10 @@ export function getAllBrands() {
   return brands;
 }
 
+export function getBrandBySlug(slug: string) {
+  return brands.find((b) => b.slug === slug);
+}
+
 export function getAllBranches() {
   return branches;
 }

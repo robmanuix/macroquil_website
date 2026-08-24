@@ -11,11 +11,14 @@ const { product } = Astro.props;
 const category = getCategoryById(product.categoryId);
 ---
 
-<a
-  href={ROUTES.producto(product.slug)}
-  class="group flex h-[380px] w-full flex-col overflow-hidden rounded-2xl bg-white p-2"
->
-  <div class="flex flex-1 items-center justify-center overflow-hidden p-2">
+<div class="group relative isolate flex h-[380px] w-full flex-col overflow-hidden rounded-2xl bg-white p-2">
+  <a
+    href={ROUTES.producto(product.slug)}
+    aria-label={`Ver ${product.name}`}
+    class="absolute inset-0 z-10"
+  />
+
+  <div class="pointer-events-none relative flex flex-1 items-center justify-center overflow-hidden p-2">
     <Image
       src={product.images[0]}
       alt={product.name}
@@ -23,18 +26,25 @@ const category = getCategoryById(product.categoryId);
     />
   </div>
 
-  <div class="flex items-center gap-2.5 rounded-2xl bg-secondary-100 p-4 transition-colors duration-300 group-hover:bg-secondary-500">
+  <div
+    class="pointer-events-none relative flex items-center gap-2.5 rounded-2xl bg-secondary-100 p-4 transition-colors duration-300 group-hover:bg-secondary-500"
+  >
     <div class="flex min-w-0 flex-1 flex-col">
-      <p class="truncate text-base font-semibold uppercase text-secondary-500 transition-colors duration-300 group-hover:text-secondary-100">
+      <p class="truncate text-xs font-medium uppercase text-secondary-400 transition-colors duration-300 group-hover:text-secondary-300">
+        SKU: {product.sku}
+      </p>
+      <p class="line-clamp-2 text-base font-semibold uppercase leading-snug text-secondary-500 transition-colors duration-300 group-hover:text-secondary-100">
         {product.name}
       </p>
-      <p class="text-sm text-secondary-400 transition-colors duration-300 group-hover:text-secondary-200">
+      <p class="truncate text-sm text-secondary-400 transition-colors duration-300 group-hover:text-secondary-200">
         {category?.name ?? "Categoría"}
       </p>
     </div>
-    <span
-      aria-hidden="true"
-      class="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-white transition-colors duration-300 group-hover:bg-primary-500"
+    <button
+      type="button"
+      data-add-to-cart
+      aria-label={`Agregar ${product.name} al carrito`}
+      class="pointer-events-auto relative z-20 flex size-12 shrink-0 items-center justify-center rounded-full bg-white transition-[background-color,transform] duration-300 group-hover:bg-primary-500"
     >
       <img
         src={`${import.meta.env.BASE_URL}assets/icons/icon-shopping-cart.svg`}
@@ -46,6 +56,24 @@ const category = getCategoryById(product.categoryId);
         alt=""
         class="absolute size-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       />
-    </span>
+    </button>
   </div>
-</a>
+</div>
+
+<script>
+  // Botón "Agregar al carrito" independiente del click de la tarjeta (patrón
+  // stretched-link: el <a> cubre toda la tarjeta con z-index menor al botón,
+  // así que clickear el botón nunca navega). Fase 1 no tiene carrito real
+  // todavía — el pulso es solo feedback táctil de que el click se registró.
+  function initAddToCartFeedback() {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-add-to-cart]"));
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.classList.add("scale-90");
+        window.setTimeout(() => btn.classList.remove("scale-90"), 150);
+      });
+    });
+  }
+
+  initAddToCartFeedback();
+</script>

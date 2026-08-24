@@ -1,0 +1,130 @@
+---
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  options: Option[];
+  selected?: string;
+  // Nombre lógico del filtro (p. ej. "brand"). Si se omite, el <select>
+  // oculto no lleva `dataAttr` y el widget queda puramente visual (sin
+  // engancharse a ningún filtro externo) — caso del sort de ProductsToolbar.
+  name?: string;
+  dataAttr?: string;
+  class?: string;
+  triggerClass?: string;
+}
+
+const {
+  options,
+  selected,
+  name,
+  dataAttr = "data-search-select",
+  class: className = "",
+  triggerClass = "rounded-full border border-secondary-200 bg-white py-2 pl-4 pr-4 text-sm text-secondary-500",
+} = Astro.props;
+
+const selectedValue = selected ?? options[0]?.value ?? "";
+const selectedLabel = options.find((o) => o.value === selectedValue)?.label ?? "";
+const selectProps = name ? { [dataAttr]: name } : {};
+---
+
+<div class={`relative ${className}`} data-select-dropdown>
+  <select {...selectProps} class="hidden" tabindex="-1" aria-hidden="true">
+    {
+      options.map((opt) => (
+        <option value={opt.value} selected={opt.value === selectedValue}>
+          {opt.label}
+        </option>
+      ))
+    }
+  </select>
+
+  <details class="group" data-select-dropdown-details>
+    <summary
+      class={`flex w-full cursor-pointer list-none items-center justify-between gap-2 marker:hidden [&::-webkit-details-marker]:hidden ${triggerClass}`}
+    >
+      <span data-select-label class="truncate">{selectedLabel}</span>
+      <span class="flex size-2.5 shrink-0 items-center justify-center">
+        <img
+          src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`}
+          alt=""
+          class="max-h-full max-w-full transition-transform duration-150 group-open:rotate-180"
+        />
+      </span>
+    </summary>
+    <div
+      class="absolute left-0 top-full z-10 mt-1 flex max-h-64 w-full flex-col overflow-y-auto rounded-lg border border-secondary-200 bg-white py-1 shadow-[0px_8px_24px_0px_rgba(0,0,0,0.1)]"
+      role="listbox"
+    >
+      {
+        options.map((opt) => (
+          <button
+            type="button"
+            role="option"
+            data-select-option
+            data-select-value={opt.value}
+            aria-selected={opt.value === selectedValue}
+            class="px-4 py-2 text-left text-sm text-secondary-500 hover:bg-secondary-100 aria-selected:font-semibold aria-selected:text-primary-500"
+          >
+            {opt.label}
+          </button>
+        ))
+      }
+    </div>
+  </details>
+</div>
+
+<script>
+  function initSelectDropdowns() {
+    const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-select-dropdown]"));
+    if (roots.length === 0) return;
+
+    const openDetailsEls: HTMLDetailsElement[] = [];
+
+    roots.forEach((root) => {
+      const select = root.querySelector<HTMLSelectElement>("select");
+      const details = root.querySelector<HTMLDetailsElement>("[data-select-dropdown-details]");
+      const label = root.querySelector<HTMLElement>("[data-select-label]");
+      const optionButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-select-option]"));
+      if (!select || !details || !label || optionButtons.length === 0) return;
+      openDetailsEls.push(details);
+
+      function sync() {
+        const opt = select!.options[select!.selectedIndex];
+        label!.textContent = opt?.textContent ?? "";
+        optionButtons.forEach((b) => {
+          b.setAttribute("aria-selected", String(b.dataset.selectValue === select!.value));
+        });
+      }
+
+      optionButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const value = btn.dataset.selectValue ?? "";
+          if (select!.value !== value) {
+            select!.value = value;
+            select!.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          sync();
+          details!.open = false;
+        });
+      });
+
+      // Cubre tanto el cambio disparado por esta misma instancia como el
+      // valor sincronizado externamente en una copia hermana (ver
+      // `setSelectValue` en SearchOverlay.astro, que replica el valor entre
+      // el select de escritorio y el del bottom sheet mobile).
+      select.addEventListener("change", sync);
+      sync();
+    });
+
+    document.addEventListener("click", (e) => {
+      openDetailsEls.forEach((d) => {
+        if (d.open && !d.contains(e.target as Node)) d.open = false;
+      });
+    });
+  }
+
+  initSelectDropdowns();
+</script>

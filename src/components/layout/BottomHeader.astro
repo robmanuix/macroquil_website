@@ -4,41 +4,120 @@ import { getMainNav } from "../../lib/repository";
 const nav = getMainNav();
 const currentPath = Astro.url.pathname;
 
-function isActive(href?: string) {
-  if (!href) return false;
-  if (href === import.meta.env.BASE_URL) return currentPath === href;
-  return currentPath.startsWith(href);
+function isActive(item: (typeof nav)[number]) {
+  const hrefs = [item.href, ...(item.children?.map((c) => c.href) ?? [])].filter(
+    (h): h is string => Boolean(h) && h !== "#"
+  );
+  return hrefs.some((href) =>
+    href === import.meta.env.BASE_URL ? currentPath === href : currentPath.startsWith(href)
+  );
 }
 ---
 
-<nav class="hidden h-[65px] w-full items-center justify-center overflow-clip lg:flex">
+<nav class="hidden h-[65px] w-full items-center justify-center lg:flex">
   {
     nav.map((item) => {
-      const active = isActive(item.href);
+      const active = isActive(item);
       const baseClasses =
         "flex h-full items-center justify-center gap-1 px-6 capitalize text-base font-semibold transition-colors hover:text-primary-500";
       const stateClasses = active
         ? "border-b-[5px] border-solid border-primary-500 text-primary-500"
         : "text-secondary-500";
+
+      if (item.children && item.children.length > 0) {
+        return (
+          <details class="group relative h-full" data-nav-dropdown>
+            <summary
+              class={`${baseClasses} ${stateClasses} cursor-pointer list-none marker:hidden [&::-webkit-details-marker]:hidden`}
+            >
+              {item.label}
+              <span class="flex size-6 shrink-0 items-center justify-center">
+                <img
+                  src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`}
+                  alt=""
+                  class="h-[6px] w-[10px] transition-transform duration-150 group-open:rotate-180"
+                />
+              </span>
+            </summary>
+            <div
+              data-nav-dropdown-panel
+              class="absolute left-1/2 top-full z-10 mt-2 flex min-w-[220px] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-secondary-200 bg-white py-1 shadow-[0px_8px_24px_0px_rgba(0,0,0,0.1)]"
+            >
+              {item.children.map((child) => (
+                <a href={child.href} class="whitespace-nowrap px-4 py-2.5 text-sm text-secondary-500 hover:bg-secondary-100">
+                  {child.label}
+                </a>
+              ))}
+            </div>
+          </details>
+        );
+      }
+
       return item.href ? (
         <a href={item.href} class={`${baseClasses} ${stateClasses}`}>
           {item.label}
-          {item.dropdown && (
-            <span class="flex size-6 shrink-0 items-center justify-center">
-              <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`} alt="" class="h-[6px] w-[10px]" />
-            </span>
-          )}
         </a>
       ) : (
-        <span class={`${baseClasses} ${stateClasses} cursor-default`}>
-          {item.label}
-          {item.dropdown && (
-            <span class="flex size-6 shrink-0 items-center justify-center">
-              <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down.svg`} alt="" class="h-[6px] w-[10px]" />
-            </span>
-          )}
-        </span>
+        <span class={`${baseClasses} ${stateClasses} cursor-default`}>{item.label}</span>
       );
     })
   }
 </nav>
+
+<style>
+  /*
+   * Solo translateY acá: el centrado horizontal ya lo pone la utilidad
+   * -translate-x-1/2 de Tailwind v4, que compila a la propiedad CSS
+   * `translate` (no `transform`). Si esta animación también moviera X vía
+   * `transform`, ambas propiedades se suman (son independientes) y el panel
+   * queda centrado dos veces durante los 160ms de la animación, saltando a
+   * su posición real recién al terminar.
+   */
+  @keyframes nav-dropdown-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  details[data-nav-dropdown][open] > [data-nav-dropdown-panel] {
+    animation: nav-dropdown-in 160ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    details[data-nav-dropdown][open] > [data-nav-dropdown-panel] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  function initNavDropdowns() {
+    const dropdowns = Array.from(document.querySelectorAll<HTMLDetailsElement>("[data-nav-dropdown]"));
+    if (dropdowns.length === 0) return;
+
+    document.addEventListener("click", (e) => {
+      dropdowns.forEach((details) => {
+        if (details.open && !details.contains(e.target as Node)) {
+          details.open = false;
+        }
+      });
+    });
+
+    // Un solo dropdown abierto a la vez: al abrir uno, se cierran los demás.
+    dropdowns.forEach((details) => {
+      details.addEventListener("toggle", () => {
+        if (!details.open) return;
+        dropdowns.forEach((other) => {
+          if (other !== details) other.open = false;
+        });
+      });
+    });
+  }
+
+  initNavDropdowns();
+</script>

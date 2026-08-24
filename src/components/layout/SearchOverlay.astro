@@ -1,5 +1,6 @@
 ---
 import ProductCard from "../product/ProductCard.astro";
+import SelectDropdown from "../ui/SelectDropdown.astro";
 import { getAllProducts, getAllCategories, getAllBrands } from "../../lib/repository";
 import { ROUTES } from "../../lib/constants";
 
@@ -24,8 +25,18 @@ const brandOptions = [...new Set(products.map((p) => p.brand))].sort((a, b) =>
   brandLabel(a).localeCompare(brandLabel(b))
 );
 
-const selectClass =
-  "w-full appearance-none rounded-full border border-secondary-200 bg-white py-2 pl-4 pr-9 text-sm text-secondary-500 focus:outline-none";
+const brandSelectOptions = [
+  { value: "all", label: "Todas las Marcas" },
+  ...brandOptions.map((slug) => ({ value: slug, label: brandLabel(slug) })),
+];
+const featuredSelectOptions = [
+  { value: "all", label: "Más Destacadas" },
+  { value: "1", label: "Solo destacados" },
+];
+const promoSelectOptions = [
+  { value: "all", label: "Promociones" },
+  { value: "1", label: "Solo en promoción" },
+];
 
 // Solo las categorías que también aparecen en el árbol del sidebar de
 // Productos tienen ícono propio; acá el chip es de texto plano, así que se
@@ -53,15 +64,15 @@ function normalize(s: string) {
 }
 ---
 
-<div class="fixed inset-0 z-[55] hidden" data-search-overlay aria-hidden="true">
+<div class="pointer-events-none fixed inset-0 z-[55] hidden" data-search-overlay aria-hidden="true">
   <div
-    class="absolute inset-x-0 bottom-0 bg-secondary-900/50 opacity-0 backdrop-blur-sm transition-opacity duration-200"
+    class="pointer-events-auto absolute inset-x-0 bottom-0 bg-secondary-900/50 opacity-0 backdrop-blur-sm transition-opacity duration-200"
     data-search-backdrop
   >
   </div>
 
   <div
-    class="absolute inset-x-0 bottom-0 flex -translate-y-2 flex-col overflow-hidden bg-neutral-50 opacity-0 shadow-[0px_24px_48px_0px_rgba(0,0,0,0.18)] transition-[opacity,transform] duration-200 ease-out"
+    class="pointer-events-auto absolute inset-x-0 bottom-0 flex -translate-y-2 flex-col overflow-hidden bg-neutral-50 opacity-0 shadow-[0px_24px_48px_0px_rgba(0,0,0,0.18)] transition-[opacity,transform] duration-200 ease-out"
     data-search-panel
   >
     <div class="flex shrink-0 flex-col gap-3 border-b border-secondary-100 bg-white px-4 py-3 sm:px-6 lg:px-12">
@@ -116,33 +127,19 @@ function normalize(s: string) {
       <div class="hidden items-center justify-between gap-4 lg:flex">
         <div class="flex items-center gap-3">
           <span class="shrink-0 text-sm text-secondary-500">Filtrar por:</span>
-          <div class="relative w-full max-w-[220px]">
-          <select data-search-select="brand" class={selectClass}>
-            <option value="all">Todas las Marcas</option>
-            {brandOptions.map((slug) => <option value={slug}>{brandLabel(slug)}</option>)}
-          </select>
-          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
-            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
-          </span>
-        </div>
-        <div class="relative w-full max-w-[220px]">
-          <select data-search-select="featured" class={selectClass}>
-            <option value="all">Más Destacadas</option>
-            <option value="1">Solo destacados</option>
-          </select>
-          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
-            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
-          </span>
-        </div>
-          <div class="relative w-full max-w-[220px]">
-            <select data-search-select="promo" class={selectClass}>
-              <option value="all">Promociones</option>
-              <option value="1">Solo en promoción</option>
-            </select>
-            <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
-              <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
+          <SelectDropdown options={brandSelectOptions} name="brand" class="w-[200px] shrink-0" />
+          <SelectDropdown options={featuredSelectOptions} name="featured" class="w-[200px] shrink-0" />
+          <SelectDropdown options={promoSelectOptions} name="promo" class="w-[200px] shrink-0" />
+          <button
+            type="button"
+            data-search-filters-reset
+            class="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-secondary-400 transition-colors duration-150 hover:text-primary-500"
+          >
+            <span class="flex size-4 shrink-0 items-center justify-center">
+              <img src={`${import.meta.env.BASE_URL}assets/icons/icon-refresh.svg`} alt="" class="max-h-full max-w-full" />
             </span>
-          </div>
+            Limpiar filtros
+          </button>
         </div>
 
         <a href={ROUTES.PRODUCTOS} class="shrink-0 text-sm font-bold text-primary-500 underline underline-offset-2">
@@ -210,18 +207,30 @@ function normalize(s: string) {
   </div>
 </div>
 
-<div class="fixed inset-0 z-[60] hidden lg:hidden" data-search-sheet-overlay aria-hidden="true">
+<div class="pointer-events-none fixed inset-0 z-[60] hidden lg:hidden" data-search-sheet-overlay aria-hidden="true">
   <div
-    class="absolute inset-0 bg-secondary-900/50 opacity-0 transition-opacity duration-200"
+    class="pointer-events-auto absolute inset-0 bg-secondary-900/50 opacity-0 transition-opacity duration-200"
     data-search-sheet-backdrop
   >
   </div>
   <div
-    class="absolute inset-x-0 bottom-0 flex max-h-[80vh] translate-y-full flex-col overflow-hidden rounded-t-2xl bg-white transition-transform duration-300 ease-out"
+    class="pointer-events-auto absolute inset-x-0 bottom-0 flex max-h-[80vh] translate-y-full flex-col overflow-hidden rounded-t-2xl bg-white transition-transform duration-300 ease-out"
     data-search-sheet-panel
   >
     <div class="flex shrink-0 items-center justify-between border-b border-secondary-100 px-4 py-3">
-      <p class="text-base font-semibold text-secondary-500">Filtros</p>
+      <div class="flex items-center gap-3">
+        <p class="text-base font-semibold text-secondary-500">Filtros</p>
+        <button
+          type="button"
+          data-search-filters-reset
+          class="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-secondary-400 transition-colors duration-150 hover:text-primary-500"
+        >
+          <span class="flex size-4 shrink-0 items-center justify-center">
+            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-refresh.svg`} alt="" class="max-h-full max-w-full" />
+          </span>
+          Limpiar filtros
+        </button>
+      </div>
       <button
         type="button"
         aria-label="Cerrar filtros"
@@ -233,9 +242,9 @@ function normalize(s: string) {
     </div>
 
     <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-5">
-      <div class="flex flex-col gap-2">
+      <div class="flex min-w-0 flex-col gap-2">
         <p class="text-sm text-secondary-500">Categorías</p>
-        <div class="chip-row flex items-center gap-2 overflow-x-auto" data-search-chips>
+        <div class="chip-row flex min-w-0 items-center gap-2 overflow-x-auto" data-search-chips>
           <button
             type="button"
             data-search-chip
@@ -263,41 +272,17 @@ function normalize(s: string) {
 
       <div class="flex flex-col gap-2">
         <p class="text-sm text-secondary-500">Marca</p>
-        <div class="relative w-full">
-          <select data-search-select="brand" class={selectClass}>
-            <option value="all">Todas las Marcas</option>
-            {brandOptions.map((slug) => <option value={slug}>{brandLabel(slug)}</option>)}
-          </select>
-          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
-            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
-          </span>
-        </div>
+        <SelectDropdown options={brandSelectOptions} name="brand" class="w-full" />
       </div>
 
       <div class="flex flex-col gap-2">
         <p class="text-sm text-secondary-500">Destacados</p>
-        <div class="relative w-full">
-          <select data-search-select="featured" class={selectClass}>
-            <option value="all">Más Destacadas</option>
-            <option value="1">Solo destacados</option>
-          </select>
-          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
-            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
-          </span>
-        </div>
+        <SelectDropdown options={featuredSelectOptions} name="featured" class="w-full" />
       </div>
 
       <div class="flex flex-col gap-2">
         <p class="text-sm text-secondary-500">Promociones</p>
-        <div class="relative w-full">
-          <select data-search-select="promo" class={selectClass}>
-            <option value="all">Promociones</option>
-            <option value="1">Solo en promoción</option>
-          </select>
-          <span class="pointer-events-none absolute right-4 top-1/2 flex size-2.5 -translate-y-1/2 items-center justify-center">
-            <img src={`${import.meta.env.BASE_URL}assets/icons/icon-angle-down-muted.svg`} alt="" class="max-h-full max-w-full" />
-          </span>
-        </div>
+        <SelectDropdown options={promoSelectOptions} name="promo" class="w-full" />
       </div>
     </div>
 
@@ -305,7 +290,7 @@ function normalize(s: string) {
       <button
         type="button"
         data-search-sheet-apply
-        class="w-full rounded-circle bg-primary-500 py-3 text-center text-base font-medium text-neutral-50"
+        class="cta-pulse w-full rounded-circle bg-primary-500 py-3 text-center text-base font-medium text-neutral-50"
       >
         Ver resultados
       </button>
@@ -317,6 +302,13 @@ function normalize(s: string) {
   .chip-row {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    cursor: grab;
+    /* En el bottom sheet mobile, esta fila vive dentro de un contenedor que
+       scrollea vertical (overflow-y-auto) — sin esto, un swipe horizontal
+       sobre los chips puede interpretarse como scroll vertical del sheet y
+       la fila queda "trabada". */
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
     /* Solo se desvanece el borde derecho (más contenido para scrollear); el
        izquierdo no, porque "Todos" arranca pegado al borde y un fade ahí
        se ve como un degradado sucio sobre el primer chip. */
@@ -325,6 +317,9 @@ function normalize(s: string) {
   }
   .chip-row::-webkit-scrollbar {
     display: none;
+  }
+  .chip-row.is-dragging {
+    cursor: grabbing;
   }
 
   [data-search-chip].chip-active {
@@ -397,6 +392,7 @@ function normalize(s: string) {
     const spinner = document.querySelector<HTMLElement>("[data-search-spinner]");
     const chips = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-search-chip]"));
     const inputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-search-input]"));
+    const resetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-search-filters-reset]"));
     if (
       !overlay ||
       !backdrop ||
@@ -465,6 +461,13 @@ function normalize(s: string) {
 
       emptyState!.classList.toggle("hidden", matches.length > 0);
       emptyState!.classList.toggle("flex", matches.length === 0);
+
+      const hasActiveFilters =
+        activeCategory !== "all" || activeBrand !== "all" || activeFeatured !== "all" || activePromo !== "all";
+      resetBtns.forEach((btn) => {
+        btn.classList.toggle("hidden", !hasActiveFilters);
+        btn.classList.toggle("flex", hasActiveFilters);
+      });
 
       // En pantallas grandes, la primera tanda ya puede llenar el alto
       // visible del panel sin que el usuario llegue a scrollear — el
@@ -544,7 +547,15 @@ function normalize(s: string) {
     const selects = Array.from(document.querySelectorAll<HTMLSelectElement>("[data-search-select]"));
     function setSelectValue(key: string, value: string) {
       selects.forEach((s) => {
-        if (s.dataset.searchSelect === key) s.value = value;
+        // El SelectDropdown (widget custom que reemplaza el <select> nativo)
+        // escucha "change" en su propio <select> oculto para refrescar su
+        // etiqueta visible — sin este evento, la copia hermana (escritorio
+        // vs bottom sheet mobile) quedaría con la etiqueta desactualizada
+        // aunque el valor interno sí esté sincronizado.
+        if (s.dataset.searchSelect === key && s.value !== value) {
+          s.value = value;
+          s.dispatchEvent(new Event("change", { bubbles: true }));
+        }
       });
       if (key === "brand") activeBrand = value;
       else if (key === "featured") activeFeatured = value;
@@ -554,6 +565,15 @@ function normalize(s: string) {
     selects.forEach((select) => {
       select.addEventListener("change", () => {
         setSelectValue(select.dataset.searchSelect ?? "", select.value);
+      });
+    });
+
+    resetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setActiveCategory("all");
+        setSelectValue("brand", "all");
+        setSelectValue("featured", "all");
+        setSelectValue("promo", "all");
       });
     });
 
@@ -696,5 +716,57 @@ function normalize(s: string) {
     }
   }
 
+  // Drag-to-scroll con mouse para la fila de chips: en desktop (trackpad
+  // sin gesto horizontal, o mouse común) un overflow-x-auto no se puede
+  // arrastrar de forma nativa — solo scrollea con touch real o
+  // shift+rueda. Usa mousedown/mousemove (no pointer events) a propósito:
+  // así queda acotado a mouse real y no interfiere con el scroll táctil
+  // nativo (que ya funciona solo, ver touch-action: pan-x en <style>).
+  function initChipRowDragScroll() {
+    const rows = Array.from(document.querySelectorAll<HTMLElement>(".chip-row"));
+    if (rows.length === 0) return;
+
+    rows.forEach((row) => {
+      let isDragging = false;
+      let moved = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+
+      row.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        moved = false;
+        startX = e.clientX;
+        startScrollLeft = row.scrollLeft;
+        row.classList.add("is-dragging");
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const delta = e.clientX - startX;
+        if (Math.abs(delta) > 3) moved = true;
+        row.scrollLeft = startScrollLeft - delta;
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDragging = false;
+        row.classList.remove("is-dragging");
+      });
+
+      // Si hubo arrastre real, se cancela el click que dispararía el
+      // filtro del chip que quedó debajo del cursor al soltar.
+      row.addEventListener(
+        "click",
+        (e) => {
+          if (moved) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        },
+        { capture: true }
+      );
+    });
+  }
+
   initSearchOverlay();
+  initChipRowDragScroll();
 </script>

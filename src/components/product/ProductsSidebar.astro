@@ -1,37 +1,63 @@
 ---
 import { getAllCategories, getAllBrands } from "../../lib/repository";
-import { ROUTES } from "../../lib/constants";
 
 const categories = getAllCategories();
 
-// Solo las categorías con ícono propio en el diseño Figma (nodeId 2574:2993)
-// aparecen en el árbol desplegado; el resto del catálogo real vive en
-// CategoryGrid (home) y en la navegación principal.
+// Las 8 categorías reales del catálogo (validadas contra la planilla del
+// cliente) ya aparecen en el árbol. Figma (nodeId 2574:2993) solo trae
+// ícono propio para 4 (cctv/incendio/alarmas/control-acceso); las otras 4
+// repiten esos mismos 4 íconos como placeholder temporal — reemplazar
+// icon por icon apenas el cliente entregue el set completo, sin tocar el
+// resto de la estructura.
 const treeIcons: Record<string, string> = {
   cctv: `${import.meta.env.BASE_URL}assets/icons/icon-cat-cctv.svg`,
   incendio: `${import.meta.env.BASE_URL}assets/icons/icon-cat-incendios.svg`,
   alarmas: `${import.meta.env.BASE_URL}assets/icons/icon-cat-alarmas.svg`,
   "control-acceso": `${import.meta.env.BASE_URL}assets/icons/icon-cat-accesos.svg`,
+  // Placeholder: repite el ícono de "cctv" hasta tener el ícono final de Figma.
+  perimetral: `${import.meta.env.BASE_URL}assets/icons/icon-cat-cctv.svg`,
+  // Placeholder: repite el ícono de "incendio" hasta tener el ícono final de Figma.
+  analiticas: `${import.meta.env.BASE_URL}assets/icons/icon-cat-incendios.svg`,
+  // Placeholder: repite el ícono de "alarmas" hasta tener el ícono final de Figma.
+  redes: `${import.meta.env.BASE_URL}assets/icons/icon-cat-alarmas.svg`,
+  // Placeholder: repite el ícono de "control-acceso" hasta tener el ícono final de Figma.
+  "respaldo-energia": `${import.meta.env.BASE_URL}assets/icons/icon-cat-accesos.svg`,
 };
+// Mismas etiquetas cortas que ya usan los chips del Megabuscador
+// (SearchOverlay.astro) — se mantienen alineadas a propósito.
 const treeLabels: Record<string, string> = {
   cctv: "CCTV",
   incendio: "Incendios",
   alarmas: "Alarmas",
   "control-acceso": "Accesos",
+  perimetral: "Perimetral",
+  analiticas: "Analíticas",
+  redes: "Redes",
+  "respaldo-energia": "Energía",
 };
 const treeCategories = categories.filter((cat) => treeIcons[cat.id]);
 
 const brands = getAllBrands();
 
-// Contenido dummy: se reemplaza por datos reales (conteos y filtros de
-// Odoo) en la fase de integración.
+// Contenido dummy: se reemplaza por el conteo real (Odoo) en la fase de
+// integración.
 const totalProducts = 120;
-const destacadas = ["Ofertas de la semana", "Recién llegados", "Top ventas"];
-const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
 ---
 
 <aside class="order-2 flex w-full shrink-0 flex-col gap-3 text-secondary-500 lg:order-1 lg:max-w-[318px]">
-  <h2 class="text-left text-2xl font-bold">Categorías</h2>
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="text-left text-2xl font-bold">Categorías</h2>
+    <button
+      type="button"
+      data-filters-reset
+      class="hidden shrink-0 items-center gap-1.5 text-sm font-medium text-secondary-400 transition-colors duration-150 hover:text-primary-500"
+    >
+      <span class="flex size-4 shrink-0 items-center justify-center">
+        <img src={`${import.meta.env.BASE_URL}assets/icons/icon-refresh.svg`} alt="" class="max-h-full max-w-full" />
+      </span>
+      Limpiar filtros
+    </button>
+  </div>
 
   <details class="group rounded-lg" data-accordion open>
     <summary
@@ -76,15 +102,18 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
     <div class="ml-3 flex flex-col gap-4 border-l border-secondary-500 py-4 pl-4" data-accordion-content>
       {
         treeCategories.map((cat) => (
-          <a
-            href={`${ROUTES.PRODUCTOS}?categoria=${cat.slug}`}
+          <button
+            type="button"
+            data-category-filter
+            data-value={cat.id}
+            aria-pressed="false"
             class="relative flex items-center gap-2 text-secondary-500 transition-colors duration-200 hover:text-primary-500 before:absolute before:-left-4 before:top-1/2 before:h-px before:w-4 before:-translate-y-1/2 before:bg-secondary-500"
           >
             <span class="flex size-6 shrink-0 items-center justify-center">
               <img src={treeIcons[cat.id]} alt="" class="max-h-full max-w-full" />
             </span>
             <span class="text-base font-semibold uppercase">{treeLabels[cat.id]}</span>
-          </a>
+          </button>
         ))
       }
     </div>
@@ -141,7 +170,7 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
           {
             brands.map((brand) => (
               <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
-                <input type="checkbox" class="size-4 rounded-sm accent-primary-500" />
+                <input type="checkbox" data-brand-checkbox value={brand.slug} class="size-4 rounded-sm accent-primary-500" />
                 {brand.name}
               </label>
             ))
@@ -185,14 +214,10 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         </span>
       </summary>
       <div class="flex flex-col gap-1 px-3 pb-3 pt-2" data-accordion-content>
-        {
-          destacadas.map((label) => (
-            <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
-              <input type="checkbox" class="size-4 rounded-sm accent-primary-500" />
-              {label}
-            </label>
-          ))
-        }
+        <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
+          <input type="checkbox" data-featured-checkbox class="size-4 rounded-sm accent-primary-500" />
+          Solo destacados
+        </label>
       </div>
     </details>
 
@@ -231,14 +256,10 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
         </span>
       </summary>
       <div class="flex flex-col gap-1 px-3 pb-3 pt-2" data-accordion-content>
-        {
-          promociones.map((label) => (
-            <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
-              <input type="checkbox" class="size-4 rounded-sm accent-primary-500" />
-              {label}
-            </label>
-          ))
-        }
+        <label class="flex items-center gap-2 py-1 text-sm text-secondary-600">
+          <input type="checkbox" data-promo-checkbox class="size-4 rounded-sm accent-primary-500" />
+          Solo en promoción
+        </label>
       </div>
     </details>
   </div>
@@ -251,6 +272,12 @@ const promociones = ["Black Friday", "Liquidación de stock", "Compra 2x1"];
     />
   </div>
 </aside>
+
+<style>
+  [data-category-filter].is-active {
+    color: var(--color-primary-500);
+  }
+</style>
 
 <script>
   // Los <details> nativos alternan su contenido de forma instantánea; se

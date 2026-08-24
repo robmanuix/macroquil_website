@@ -544,3 +544,33 @@ input[type="search"]::-webkit-search-decoration {
     width: 0%;
   }
 }
+
+/*
+ * Pulse de hover para los CTA principales (rounded-circle bg-primary-500 /
+ * outline WhatsApp): un anillo que se expande y se desvanece en loop
+ * mientras el mouse está encima. Color parametrizado vía --cta-pulse-color
+ * (RGB sin unidades, default = primary-500) para que un CTA con acento
+ * distinto (p. ej. el outline de WhatsApp en verde de marca) pueda
+ * sobreescribirlo con estilo inline sin duplicar el keyframe.
+ */
+@keyframes cta-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--cta-pulse-color, 204 21 23) / 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(var(--cta-pulse-color, 204 21 23) / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--cta-pulse-color, 204 21 23) / 0);
+  }
+}
+
+.cta-pulse:hover {
+  animation: cta-pulse 1.6s cubic-bezier(0.66, 0, 0, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-pulse:hover {
+    animation: none;
+  }
+}

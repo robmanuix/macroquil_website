@@ -40,7 +40,13 @@ const year = new Date().getFullYear();
         <div class="flex h-12 items-center justify-center gap-6 md:justify-start">
           {
             socialLinks.map((s) => (
-              <a href={s.href} aria-label={s.name} class="flex h-12 w-9 items-center justify-center">
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.name}
+                class="flex h-12 w-9 items-center justify-center"
+              >
                 <img src={s.icon} alt="" class="max-h-full max-w-full" />
               </a>
             ))
@@ -88,7 +94,8 @@ const year = new Date().getFullYear();
   </div>
 
   <p class="pb-3 text-center text-sm text-secondary-500">
-    ©{year} Macroquil | Todos los derechos reservados
+    {year} © <span class="text-primary-500">Macroquil S.A.</span>, Developed by{" "}
+    <span class="text-primary-500">MARD Agencia</span>
   </p>
 </footer>
 

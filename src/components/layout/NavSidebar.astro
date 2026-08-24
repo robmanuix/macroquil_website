@@ -32,30 +32,43 @@ const year = new Date().getFullYear();
       </button>
     </div>
     <div class="border-b border-secondary-200 p-6">
-      <p class="text-lg font-semibold text-secondary-600">Menú</p>
+      <p class="text-lg font-bold text-secondary-600">Menú</p>
     </div>
     <nav class="flex flex-col p-6">
       {
         menuItems.map((item, i) => {
+          const borderClass = i < menuItems.length - 1 ? "border-b border-secondary-200" : "";
+
+          if (item.children && item.children.length > 0) {
+            return (
+              <details class={`group ${borderClass}`} data-nav-accordion>
+                <summary class="flex cursor-pointer list-none items-center justify-between py-4 text-base capitalize text-secondary-600 marker:hidden [&::-webkit-details-marker]:hidden">
+                  {item.label}
+                  <span class="flex size-[19px] shrink-0 items-center justify-center transition-transform duration-200 group-open:rotate-45">
+                    <img src={`${import.meta.env.BASE_URL}assets/icons/icon-plus.svg`} alt="" class="size-[13px]" />
+                  </span>
+                </summary>
+                <div class="flex flex-col gap-2.5 bg-secondary-200 px-6 py-4" data-nav-accordion-content>
+                  {item.children.map((child) => (
+                    <a href={child.href} class="text-xs text-secondary-600">
+                      {child.label}
+                    </a>
+                  ))}
+                </div>
+              </details>
+            );
+          }
+
           const classes = [
-            "flex items-center justify-between py-6 text-base capitalize text-secondary-600",
-            i < menuItems.length - 1 && "border-b border-secondary-200",
+            "flex items-center justify-between py-4 text-base capitalize text-secondary-600",
+            borderClass,
           ];
-          const icon = item.dropdown && (
-            <span class="flex size-[19px] shrink-0 items-center justify-center">
-              <img src={`${import.meta.env.BASE_URL}assets/icons/icon-plus.svg`} alt="" class="size-[13px]" />
-            </span>
-          );
           return item.href ? (
             <a href={item.href} class:list={classes}>
               {item.label}
-              {icon}
             </a>
           ) : (
-            <div class:list={[...classes, "cursor-default"]}>
-              {item.label}
-              {icon}
-            </div>
+            <div class:list={[...classes, "cursor-default"]}>{item.label}</div>
           );
         })
       }
@@ -67,7 +80,10 @@ const year = new Date().getFullYear();
       {footerLinks.map((link) => <p>{link}</p>)}
     </div>
     <div class="bg-primary-600 p-6">
-      <p class="text-center text-xs text-secondary-100">©{year} Macroquil | Todos los derechos reservados</p>
+      <p class="text-center text-xs text-secondary-100">
+        {year} © <span class="font-semibold">Macroquil S.A.</span>, Developed by{" "}
+        <span class="font-semibold">MARD Agencia</span>
+      </p>
     </div>
   </div>
 </aside>
@@ -100,5 +116,72 @@ const year = new Date().getFullYear();
     overlay.addEventListener("click", close);
   }
 
+  // Acordeones del menú mobile (Nosotros / Servicios en Línea / Informativos):
+  // mismo enfoque de alto animado con Web Animations API que ProductsSidebar,
+  // pero con su propio atributo (data-nav-accordion) para no engancharse con
+  // los acordeones de filtros de esa otra sección cuando ambos existen en la
+  // misma página.
+  function initNavAccordions() {
+    const items = Array.from(document.querySelectorAll<HTMLDetailsElement>("[data-nav-accordion]"));
+
+    items.forEach((details) => {
+      const summary = details.querySelector<HTMLElement>(":scope > summary");
+      const content = details.querySelector<HTMLElement>(":scope > [data-nav-accordion-content]");
+      if (!summary || !content) return;
+
+      const DURATION = 220;
+      const EASING = "cubic-bezier(0.65, 0, 0.35, 1)";
+
+      let animation: Animation | null = null;
+      let isClosing = false;
+      let isExpanding = false;
+
+      summary.addEventListener("click", (e) => {
+        e.preventDefault();
+        details.style.overflow = "hidden";
+        if (isClosing || !details.open) {
+          openPanel();
+        } else if (isExpanding || details.open) {
+          closePanel();
+        }
+      });
+
+      function closePanel() {
+        isClosing = true;
+        const startHeight = `${details.offsetHeight}px`;
+        const endHeight = `${summary!.offsetHeight}px`;
+        animation?.cancel();
+        animation = details.animate({ height: [startHeight, endHeight] }, { duration: DURATION, easing: EASING });
+        animation.onfinish = () => onFinish(false);
+        animation.oncancel = () => (isClosing = false);
+      }
+
+      function openPanel() {
+        details.style.height = `${details.offsetHeight}px`;
+        details.open = true;
+        window.requestAnimationFrame(() => expand());
+      }
+
+      function expand() {
+        isExpanding = true;
+        const startHeight = `${details.offsetHeight}px`;
+        const endHeight = `${summary!.offsetHeight + content!.offsetHeight}px`;
+        animation?.cancel();
+        animation = details.animate({ height: [startHeight, endHeight] }, { duration: DURATION, easing: EASING });
+        animation.onfinish = () => onFinish(true);
+        animation.oncancel = () => (isExpanding = false);
+      }
+
+      function onFinish(open: boolean) {
+        details.open = open;
+        animation = null;
+        isClosing = false;
+        isExpanding = false;
+        details.style.height = details.style.overflow = "";
+      }
+    });
+  }
+
   initNavSidebar();
+  initNavAccordions();
 </script>

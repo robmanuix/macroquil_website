@@ -7,22 +7,109 @@ interface Props {
 const { product } = Astro.props;
 ---
 
-<div class="flex w-full flex-col gap-6 border-t border-secondary-100 pt-8 md:flex-row">
-  <div class="flex w-full max-w-[205px] flex-col text-base text-secondary-500">
-    <a href="#descripcion" class="border-b-2 border-primary-500 px-4 py-4 font-medium text-primary-500">
+<div class="flex w-full flex-col gap-6 border-t border-secondary-200 pt-8 md:flex-row">
+  <div class="grid w-full grid-cols-2 text-base text-secondary-500 md:flex md:max-w-[205px] md:flex-col" data-tabs role="tablist">
+    <button
+      type="button"
+      id="tab-descripcion"
+      role="tab"
+      aria-selected="true"
+      aria-controls="panel-descripcion"
+      data-tab-trigger="descripcion"
+      class="is-active border-b-2 border-transparent px-4 py-4 text-center font-medium uppercase text-secondary-400 transition-colors duration-150 md:text-left"
+    >
       Descripción
-    </a>
-    <a href="#caracteristicas" class="px-4 py-4 text-secondary-400">Características</a>
+    </button>
+    <button
+      type="button"
+      id="tab-caracteristicas"
+      role="tab"
+      aria-selected="false"
+      aria-controls="panel-caracteristicas"
+      data-tab-trigger="caracteristicas"
+      class="border-b-2 border-transparent px-4 py-4 text-center font-medium uppercase text-secondary-400 transition-colors duration-150 md:text-left"
+    >
+      Características
+    </button>
   </div>
 
-  <dl id="caracteristicas" class="grid flex-1 grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-    {
-      product.specs.map((spec) => (
-        <div class="flex items-baseline justify-between gap-4 border-b border-secondary-100 py-2 text-sm">
-          <dt class="text-secondary-400">{spec.label}</dt>
-          <dd class="font-medium text-secondary-500">{spec.value}</dd>
-        </div>
-      ))
-    }
-  </dl>
+  <div class="flex-1 border-secondary-200 md:border-l md:pl-8">
+    <div
+      id="panel-descripcion"
+      role="tabpanel"
+      aria-labelledby="tab-descripcion"
+      data-tab-panel="descripcion"
+      class="text-base text-secondary-500"
+    >
+      <p>{product.description}</p>
+    </div>
+
+    <dl
+      id="panel-caracteristicas"
+      role="tabpanel"
+      aria-labelledby="tab-caracteristicas"
+      data-tab-panel="caracteristicas"
+      class="hidden grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2"
+    >
+      {
+        product.specs.map((spec) => (
+          <div class="flex items-baseline justify-between gap-4 border-b border-secondary-200 py-2 text-sm">
+            <dt class="text-secondary-400">{spec.label}</dt>
+            <dd class="font-medium text-secondary-500">{spec.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 </div>
+
+<style>
+  [data-tab-trigger].is-active {
+    border-color: var(--color-primary-500);
+    color: var(--color-primary-500);
+  }
+  [data-tab-panel].hidden {
+    display: none;
+  }
+  [data-tab-panel][data-tab-panel="caracteristicas"].is-active {
+    display: grid;
+  }
+  [data-tab-panel][data-tab-panel="descripcion"].is-active {
+    display: block;
+  }
+</style>
+
+<script>
+  function initProductTabs() {
+    const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-tabs]"));
+
+    roots.forEach((root) => {
+      const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab-trigger]"));
+      const panelsContainer = root.parentElement;
+      if (!panelsContainer) return;
+      const panels = Array.from(panelsContainer.querySelectorAll<HTMLElement>("[data-tab-panel]"));
+      if (triggers.length === 0 || panels.length === 0) return;
+
+      function activate(name: string) {
+        triggers.forEach((t) => {
+          const isActive = t.dataset.tabTrigger === name;
+          t.classList.toggle("is-active", isActive);
+          t.setAttribute("aria-selected", String(isActive));
+        });
+        panels.forEach((p) => {
+          const isActive = p.dataset.tabPanel === name;
+          p.classList.toggle("is-active", isActive);
+          p.classList.toggle("hidden", !isActive);
+        });
+      }
+
+      triggers.forEach((trigger) => {
+        trigger.addEventListener("click", () => activate(trigger.dataset.tabTrigger ?? "descripcion"));
+      });
+
+      activate("descripcion");
+    });
+  }
+
+  initProductTabs();
+</script>

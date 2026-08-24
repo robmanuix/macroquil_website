@@ -5,7 +5,7 @@ import ProductGallery from "../../components/product/ProductGallery.astro";
 import ProductCTA from "../../components/product/ProductCTA.astro";
 import ProductSpecs from "../../components/product/ProductSpecs.astro";
 import ProductGrid from "../../components/product/ProductGrid.astro";
-import { getAllProducts } from "../../lib/repository";
+import { getAllProducts, getCategoryById } from "../../lib/repository";
 import { ROUTES } from "../../lib/constants";
 
 export async function getStaticPaths() {
@@ -17,6 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { product } = Astro.props;
+const category = getCategoryById(product.categoryId);
 const related = getAllProducts()
   .filter((p) => p.id !== product.id)
   .slice(0, 4);
@@ -27,11 +28,12 @@ const related = getAllProducts()
     items={[
       { label: "Inicio", href: ROUTES.HOME },
       { label: "Productos", href: ROUTES.PRODUCTOS },
+      ...(category ? [{ label: category.name, href: `${ROUTES.PRODUCTOS}?categoria=${category.id}` }] : []),
       { label: product.name },
     ]}
   />
 
-  <div class="flex flex-col gap-16 px-12 pb-16">
+  <div class="flex flex-col gap-16 px-4 pb-16 sm:px-6 lg:px-12">
     <div class="flex flex-col gap-8 lg:flex-row">
       <ProductGallery product={product} />
       <div class="flex-1">

@@ -24,3 +24,125 @@ const products = getAllProducts();
 
   <DistributorBanner />
 </BaseLayout>
+
+<script>
+  // Conecta el sidebar de filtros (categoría, marca, destacados,
+  // promoción) y el "Ordenar por" del toolbar con la grilla — ambos viven
+  // en componentes hermanos (ProductsSidebar / ProductsToolbar / ProductGrid),
+  // así que la orquestación vive acá, a nivel de página.
+  function initProductsFilters() {
+    const grid = document.querySelector<HTMLElement>("[data-product-grid]");
+    if (!grid) return;
+
+    const items = Array.from(grid.querySelectorAll<HTMLElement>("[data-product-item]"));
+    const emptyState = document.querySelector<HTMLElement>("[data-product-grid-empty]");
+    const shownCountEl = document.querySelector<HTMLElement>("[data-shown-count]");
+    const totalCountEl = document.querySelector<HTMLElement>("[data-total-count]");
+    const categoryButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-category-filter]"));
+    const brandCheckboxes = Array.from(document.querySelectorAll<HTMLInputElement>("[data-brand-checkbox]"));
+    const featuredCheckbox = document.querySelector<HTMLInputElement>("[data-featured-checkbox]");
+    const promoCheckbox = document.querySelector<HTMLInputElement>("[data-promo-checkbox]");
+    const sortSelect = document.querySelector<HTMLSelectElement>("[data-products-sort]");
+    const resetBtn = document.querySelector<HTMLButtonElement>("[data-filters-reset]");
+
+    if (totalCountEl) totalCountEl.textContent = String(items.length);
+
+    // Deep-link real: el breadcrumb del detalle de producto (Inicio >
+    // Productos > Categoría > Nombre) apunta acá con ?categoria=<id>, así
+    // que ese filtro debe quedar preaplicado al cargar la página.
+    const initialCategory = new URLSearchParams(window.location.search).get("categoria");
+    let activeCategory =
+      initialCategory && categoryButtons.some((b) => b.dataset.value === initialCategory) ? initialCategory : "all";
+    categoryButtons.forEach((b) => {
+      const isActive = activeCategory === b.dataset.value;
+      b.classList.toggle("is-active", isActive);
+      b.setAttribute("aria-pressed", String(isActive));
+    });
+
+    function activeBrandValues() {
+      return new Set(brandCheckboxes.filter((c) => c.checked).map((c) => c.value));
+    }
+
+    function applySort() {
+      const key = sortSelect?.value ?? "relevantes";
+      const sorted = [...items].sort((a, b) => {
+        if (key === "precio-asc" || key === "precio-desc") {
+          const priceA = parseFloat(a.dataset.price || "0");
+          const priceB = parseFloat(b.dataset.price || "0");
+          return key === "precio-asc" ? priceA - priceB : priceB - priceA;
+        }
+        if (key === "recientes") {
+          // Sin fecha real de Odoo todavía: se usa el id de catálogo como
+          // proxy de "más reciente" (mayor id = agregado más tarde).
+          return Number(b.dataset.id) - Number(a.dataset.id);
+        }
+        return 0; // "relevantes": orden original del catálogo
+      });
+      sorted.forEach((item, index) => {
+        item.style.order = String(index);
+      });
+    }
+
+    function applyFilters() {
+      const brands = activeBrandValues();
+      const onlyFeatured = featuredCheckbox?.checked ?? false;
+      const onlyPromo = promoCheckbox?.checked ?? false;
+
+      let visibleCount = 0;
+      items.forEach((item) => {
+        const matchesCategory = activeCategory === "all" || item.dataset.category === activeCategory;
+        const matchesBrand = brands.size === 0 || brands.has(item.dataset.brand ?? "");
+        const matchesFeatured = !onlyFeatured || item.dataset.featured === "1";
+        const matchesPromo = !onlyPromo || item.dataset.promo === "1";
+        const match = matchesCategory && matchesBrand && matchesFeatured && matchesPromo;
+        item.style.display = match ? "" : "none";
+        if (match) visibleCount++;
+      });
+
+      emptyState?.classList.toggle("hidden", visibleCount > 0);
+      if (shownCountEl) shownCountEl.textContent = String(visibleCount);
+
+      const hasActiveFilters = activeCategory !== "all" || brands.size > 0 || onlyFeatured || onlyPromo;
+      if (resetBtn) {
+        resetBtn.classList.toggle("hidden", !hasActiveFilters);
+        resetBtn.classList.toggle("flex", hasActiveFilters);
+      }
+
+      applySort();
+    }
+
+    resetBtn?.addEventListener("click", () => {
+      activeCategory = "all";
+      categoryButtons.forEach((b) => {
+        b.classList.remove("is-active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      brandCheckboxes.forEach((cb) => (cb.checked = false));
+      if (featuredCheckbox) featuredCheckbox.checked = false;
+      if (promoCheckbox) promoCheckbox.checked = false;
+      applyFilters();
+    });
+
+    categoryButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const value = btn.dataset.value ?? "all";
+        activeCategory = activeCategory === value ? "all" : value;
+        categoryButtons.forEach((b) => {
+          const isActive = activeCategory === b.dataset.value;
+          b.classList.toggle("is-active", isActive);
+          b.setAttribute("aria-pressed", String(isActive));
+        });
+        applyFilters();
+      });
+    });
+
+    brandCheckboxes.forEach((cb) => cb.addEventListener("change", applyFilters));
+    featuredCheckbox?.addEventListener("change", applyFilters);
+    promoCheckbox?.addEventListener("change", applyFilters);
+    sortSelect?.addEventListener("change", applySort);
+
+    applyFilters();
+  }
+
+  initProductsFilters();
+</script>
